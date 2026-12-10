@@ -10,8 +10,15 @@ function toast(msg, type='info') {
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
 }
 
-function hashPassword(pw) {
-    // Simple hash for client-side (in production use bcrypt/server-side)
+// ---- Local password hashes (offline accounts in localStorage) ----
+// Supabase Auth handles the real accounts. The local copy only exists for
+// offline login, and is stored as salted PBKDF2-SHA256:
+//   pbkdf2$<iterations>$<salt base64>$<hash base64>
+// Older entries used a 32-bit "smhash_" hash; they are still accepted and
+// replaced with PBKDF2 on the next successful login.
+const PBKDF2_ITERATIONS = 150000;
+
+function legacyHashPassword(pw) {
     let hash = 0;
     for (let i = 0; i < pw.length; i++) {
         const c = pw.charCodeAt(i);
@@ -19,6 +26,55 @@ function hashPassword(pw) {
         hash |= 0;
     }
     return 'smhash_' + Math.abs(hash).toString(36);
+}
+
+function _hasWebCrypto() {
+    return !!(window.crypto && window.crypto.subtle);
+}
+function _toB64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+function _fromB64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
+
+async function _pbkdf2(pw, salt, iterations) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+    return new Uint8Array(bits);
+}
+
+async function hashPassword(pw) {
+    // Without Web Crypto (e.g. plain http on a LAN) fall back to the old hash
+    if (!_hasWebCrypto()) return legacyHashPassword(pw);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const hash = await _pbkdf2(pw, salt, PBKDF2_ITERATIONS);
+    return `pbkdf2$${PBKDF2_ITERATIONS}$${_toB64(salt)}$${_toB64(hash)}`;
+}
+
+async function verifyPassword(pw, stored) {
+    if (!stored) return false;
+    if (stored.startsWith('pbkdf2$')) {
+        if (!_hasWebCrypto()) return false;
+        const [, iterations, saltB64, hashB64] = stored.split('$');
+        const actual = await _pbkdf2(pw, _fromB64(saltB64), parseInt(iterations, 10));
+        const expected = _fromB64(hashB64);
+        if (actual.length !== expected.length) return false;
+        let diff = 0;
+        for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+        return diff === 0;
+    }
+    return stored === legacyHashPassword(pw);
+}
+
+// Replace an old "smhash_" entry with PBKDF2 once we know the password is right
+async function upgradeLegacyPasswordHash(key, pw) {
+    try {
+        const db = getDB();
+        const stored = db[key]?.pw_hash;
+        if (!stored || stored.startsWith('pbkdf2$') || !_hasWebCrypto()) return;
+        if (stored !== legacyHashPassword(pw)) return;
+        db[key].pw_hash = await hashPassword(pw);
+        saveDB(db);
+    } catch (e) {
+        console.warn('[ShardMind] Could not upgrade local password hash:', e);
+    }
 }
 
 function genId() {

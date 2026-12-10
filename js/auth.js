@@ -30,6 +30,7 @@ async function handleLogin(e) {
                 _supabaseUserId = data.user.id;
                 localStorage.setItem('shardmind_user', currentUser);
                 localStorage.setItem('shardmind_display_name', displayName);
+                await upgradeLegacyPasswordHash(currentUser, pw);
                 migrateLocalData(currentUser);
                 showApp();
                 return false;
@@ -60,6 +61,7 @@ async function handleLogin(e) {
                 const map = getUserMap();
                 map[displayName.toLowerCase()] = currentUser;
                 saveUserMap(map);
+                await upgradeLegacyPasswordHash(currentUser, pw);
                 migrateLocalData(currentUser);
                 showApp();
                 return false;
@@ -70,7 +72,8 @@ async function handleLogin(e) {
     // Fallback: local auth (try username as key, then email lookup)
     const db = getDB();
     const localEmail = email || Object.keys(db).find(k => db[k].display_name?.toLowerCase() === username.toLowerCase());
-    if (localEmail && db[localEmail] && db[localEmail].pw_hash === hashPassword(pw)) {
+    if (localEmail && db[localEmail] && await verifyPassword(pw, db[localEmail].pw_hash)) {
+        await upgradeLegacyPasswordHash(localEmail, pw);
         currentUser = localEmail;
         displayName = db[localEmail].display_name || username;
         localStorage.setItem('shardmind_user', currentUser);
@@ -80,7 +83,8 @@ async function handleLogin(e) {
     }
     
     // Also try username directly as key (old accounts)
-    if (db[username] && db[username].pw_hash === hashPassword(pw)) {
+    if (db[username] && await verifyPassword(pw, db[username].pw_hash)) {
+        await upgradeLegacyPasswordHash(username, pw);
         currentUser = username;
         displayName = db[username].display_name || username;
         localStorage.setItem('shardmind_user', currentUser);
@@ -147,7 +151,7 @@ async function handleRegister(e) {
                 // Also create local entry for offline use
                 const db = getDB();
                 if (!db[email]) {
-                    db[email] = { pw_hash: hashPassword(pw), display_name: name, created: new Date().toISOString(), data: { pieces: {}, clusters: {} } };
+                    db[email] = { pw_hash: await hashPassword(pw), display_name: name, created: new Date().toISOString(), data: { pieces: {}, clusters: {} } };
                     saveDB(db);
                 }
                 msg.textContent = currentLang === 'de' ? `✓ Willkommen, ${name}! Du kannst dich jetzt anmelden.` : `✓ Welcome, ${name}! You can now log in.`;
@@ -174,7 +178,7 @@ async function handleRegister(e) {
         msg.style.color = 'var(--error)';
         msg.style.display = 'block'; return false;
     }
-    db[email] = { pw_hash: hashPassword(pw), display_name: name, created: new Date().toISOString(), data: { pieces: {}, clusters: {} } };
+    db[email] = { pw_hash: await hashPassword(pw), display_name: name, created: new Date().toISOString(), data: { pieces: {}, clusters: {} } };
     saveDB(db);
     // Save username → email mapping
     const map2 = getUserMap();
