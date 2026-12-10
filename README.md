@@ -1,0 +1,120 @@
+# ShardMind 🏺
+
+**Ein Foto von vielen Keramikscherben rein, eine fertige Fund-Dokumentation raus.** ShardMind erkennt jede Scherbe auf dem Bild, beschreibt und gruppiert sie, schlägt Rekonstruktionen vor und erzeugt Etiketten, Inventarlisten und Berichte. Alles läuft im Browser, ohne Installation und ohne eigenen Server.
+
+**Live-Demo:** https://letztiz.github.io/ShardMind/
+
+## Das Problem
+
+In der Archäologie werden meist nur die besonders wichtigen Funde dokumentiert. Die Masse der „normalen“ Scherben liegt oft unbearbeitet in Archiven und Denkmalämtern, weil das Erfassen von Hand viel Zeit kostet. Die meisten dieser Einrichtungen haben wenig Geld für Lizenzen, Server oder Spezialhardware.
+
+ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Browser, und die Bildanalyse läuft lokal auf dem eigenen Gerät. Funde lassen sich zusätzlich in einer gemeinsamen Cloud-Datenbank veröffentlichen.
+
+## Was ShardMind kann
+
+**Erkennen und Vermessen**
+- Findet alle Fragmente auf einem Foto, auch wenn sie sich berühren (Otsu/adaptive Schwellenwerte, Canny-Kanten, Distanztransformation und Watershed)
+- Eigene Modi für Luftbilder und Feldbegehungen, wo Scherben vom Boden unterschieden werden müssen
+- Filtert Maßstäbe und Lineale automatisch heraus und skaliert große Bilder herunter, damit der Browser nicht abstürzt
+
+**Beschreiben**
+- Munsell-Farbnotation, Gefäßbereich, 12 Randformen, 16 Gefäßformen, Verzierungstyp und -technik
+- 14 Bandtypen der Linienbandkeramik (LBK) als Schwerpunktkultur
+- Einteilung in diagnostische und nicht-diagnostische Scherben, Vorschläge zur Kulturstufe (ausdrücklich nur als Hypothese)
+- Visueller Fingerabdruck (Perceptual Hash), um Scherben später wiederzuerkennen
+
+**Gruppieren und Rekonstruieren**
+- Ähnlichkeitsvergleich und hierarchisches Clustering (scikit-learn), um zusammengehörige Scherben zu finden
+- Vergleich der Bruchkanten, um passende Fragmente zu finden, und 2D-Rekonstruktion von Gruppen
+- 3D-Gefäßrekonstruktion mit three.js, Profilschnitt und automatische Strichzeichnung der Verzierung
+
+**Dokumentieren**
+- PDF-Etiketten mit QR-Code und Inventarnummer
+- Automatische Inventarliste und technischer Schnellbericht
+- Export als CSV, JSON und Excel
+
+**Teilen**
+- Konten über Supabase Auth, Cloud-Datenbank in Frankfurt (EU)
+- Fragmente veröffentlichen, durchsuchen und importieren; ganze Sammlungen mit anderen teilen
+- Speichert lokal im `localStorage` weiter, wenn Supabase nicht erreichbar ist
+- Oberfläche auf Deutsch und Englisch, mit geführtem 5-Schritte-Modus für Einsteiger
+
+## Tech-Stack
+
+| Bereich | Technik |
+|---|---|
+| Oberfläche | HTML, CSS, JavaScript (ohne Framework) |
+| Bildanalyse | Python im Browser über [PyScript](https://pyscript.net) / Pyodide: OpenCV, NumPy, scikit-learn, SciPy, Pillow |
+| 3D | three.js |
+| PDFs und QR-Codes | jsPDF, qrcode.js |
+| Backend | [Supabase](https://supabase.com) (Auth und Postgres) |
+| Hosting | GitHub Pages, Deployment per GitHub Actions |
+
+## Architektur
+
+```mermaid
+flowchart LR
+    U[Foto der Scherben] --> UI[Oberfläche<br/>index.html + js/]
+    UI -- Bilddaten --> PY[Bildanalyse<br/>py/analysis.py<br/>im Browser via PyScript]
+    PY -- Fragmente, Gruppen, Rekonstruktion --> UI
+    UI --> LS[(localStorage<br/>offline)]
+    UI -- Login, Veröffentlichen, Teilen --> SB[(Supabase<br/>Auth + Postgres)]
+    UI --> OUT[PDF, CSV, JSON, Excel]
+```
+
+Die rechenintensive Bildverarbeitung passiert komplett auf dem Gerät des Nutzers, die Originalfotos werden nicht hochgeladen. Mit Konto wird die eigene Sammlung (ohne Vorschaubilder) mit Supabase synchronisiert. Fragmente, die jemand veröffentlicht, landen samt Vorschaubild in der gemeinsamen Datenbank.
+
+## Projektstruktur
+
+```
+index.html              Markup der App
+css/style.css           Styles
+js/
+  boot.js               Notfall-Timer, falls der Start hängt
+  config.js             Version, Supabase-Verbindung, App-Zustand
+  i18n.js, texts.js     Übersetzungen, Changelog, Datenschutztexte
+  utils.js              Hilfsfunktionen, lokale Datenbank, Passwort-Hashing
+  auth.js               Login und Registrierung (Supabase + Offline)
+  ui.js                 Navigation, Assistent, Upload, Demo-Bilder
+  fragments.js          Galerie und Fragment-Beschreibung
+  cloud.js              Cloud-Datenbank: veröffentlichen, importieren, teilen
+  collection.js         Gruppen und eigene Sammlung
+  detail.js             Detailansicht eines Fragments
+  export.js             Inventarlisten und Datenexport
+  similarity.js         Ähnlichkeitsvergleich
+  account.js            Konto, Changelog-Ansicht, PDF-Etiketten
+  analysis.js           Analyse-Ablauf, Fingerabdruck, Statistik
+  reconstruction-3d.js  3D-Rekonstruktion (three.js)
+  knowledge.js          Wissensbasis zu Kulturstufen und Thesaurus
+  drawing.js            Profilschnitt, Bericht, Verzierungszeichnung
+  main.js               Start der App
+  py-bridge.js          Verbindung JavaScript ↔ Python
+py/analysis.py          Segmentierung, Clustering, Kantenvergleich, Rekonstruktion
+legacy/streamlit/       Erster Prototyp als Streamlit-Server-App
+```
+
+## Lokal starten
+
+Die App braucht einen kleinen Webserver, weil sie den Python-Code per `fetch` lädt (`file://` funktioniert dafür nicht):
+
+```bash
+git clone https://github.com/LetzTiz/ShardMind.git
+cd ShardMind
+python3 -m http.server 8000
+```
+
+Dann http://localhost:8000 öffnen. Beim ersten Start lädt PyScript die Python-Pakete, das dauert ein paar Sekunden.
+
+Jeder Push auf `main` wird über `.github/workflows/static.yml` automatisch auf GitHub Pages veröffentlicht.
+
+## Sicherheit und Datenschutz
+
+- Konten laufen über Supabase Auth. Der Supabase-Key im Code ist ein **Publishable Key** und darf öffentlich sein; welche Daten jemand lesen oder ändern darf, regeln die Row-Level-Security-Policies in Supabase.
+- Für den Offline-Login wird eine lokale Kopie des Passworts als gesalzener **PBKDF2-SHA256**-Hash (150.000 Iterationen) gespeichert. Ältere Einträge werden beim nächsten Login automatisch umgestellt.
+- Die Bildanalyse läuft lokal, die Originalfotos verlassen das Gerät nicht.
+
+## Projektkontext
+
+ShardMind ist ein Schülerprojekt von **MPG Robotics** am Max-Planck-Gymnasium München, entwickelt von Tizian ([@LetzTiz](https://github.com/LetzTiz)). Die Funktionen sind mit Rückmeldungen von Archäologinnen und Archäologen entstanden, ein Paper zu ShardMind ist zur Veröffentlichung eingereicht.
+
+Was sich in welcher Version geändert hat, steht im Changelog in der App (Tab „Über“).
