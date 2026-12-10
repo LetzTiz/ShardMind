@@ -70,6 +70,7 @@ Die rechenintensive Bildverarbeitung passiert komplett auf dem Gerät des Nutzer
 index.html              Markup der App
 css/style.css           Styles
 js/
+  boot.js               Notfall-Timer, falls der Start hängt
   config.js             Version, Supabase-Verbindung, App-Zustand
   i18n.js, texts.js     Übersetzungen, Changelog, Datenschutztexte
   utils.js              Hilfsfunktionen, lokale Datenbank, Passwort-Hashing
