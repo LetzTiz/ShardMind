@@ -222,236 +222,174 @@ function isDiagnostic(piece) {
     return false;
 }
 
+// Which fragment cards have their edit section open (kept across re-renders)
+const _openFragEdits = new Set();
+
+function _galleryEmptyState() {
+    const de = currentLang === 'de';
+    return `<div class="empty-state">
+        <svg class="icon icon-xl" aria-hidden="true"><use href="#i-layout-grid"/></svg>
+        <p>${de ? 'Noch keine Fragmente. Lade ein Foto hoch und starte die Analyse.' : 'No fragments yet. Upload a photo and run the analysis.'}</p>
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('start')">${de ? 'Fotos analysieren' : 'Analyze photos'}</button>
+    </div>`;
+}
+
+function toggleAllFragmentEdits() {
+    const cards = [...document.querySelectorAll('#gallery-content .frag-edit')];
+    const open = cards.some(d => !d.open);
+    cards.forEach(d => { d.open = open; });
+    const btn = document.getElementById('gallery-expand-label');
+    if (btn) btn.textContent = open ? T('collapse_all') : T('expand_all');
+}
+
 function renderGallery() {
     const container = document.getElementById('gallery-content');
+    const toolbar = document.getElementById('gallery-toolbar');
     if (activePieces.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="icon">📷</div><p>${T('upload_first')}</p></div>`;
+        if (toolbar) toolbar.style.display = 'none';
+        container.innerHTML = _galleryEmptyState();
         return;
     }
-    
-    const partOpts = VESSEL_PARTS.map(p => 
-        `<option value="${p.value}">${p.icon ? p.icon + ' ' : ''}${currentLang === 'de' ? p.label_de : p.label_en}</option>`
-    ).join('');
-    
-    const decoOpts = DECO_TYPES.map(d => 
-        `<option value="${d.value}">${currentLang === 'de' ? d.label_de : d.label_en}</option>`
-    ).join('');
-    
-    const decoTechOpts = DECO_TECHNIQUES.map(t => 
-        `<option value="${t.value}">${currentLang === 'de' ? t.label_de : t.label_en}</option>`
-    ).join('');
-    
-    const lbkOpts = LBK_BAND_TYPES.map(l => 
-        `<option value="${l.value}">${currentLang === 'de' ? l.label_de : l.label_en}</option>`
-    ).join('');
-    
-    const rimFormOpts = RIM_FORMS.map(r => 
-        `<option value="${r.value}">${currentLang === 'de' ? r.label_de : r.label_en}</option>`
-    ).join('');
-    
-    let html = '';
-    
-    // Show toolbar if pieces exist
-    const toolbar = document.getElementById('gallery-toolbar');
-    if (toolbar) toolbar.style.display = activePieces.length > 0 ? 'flex' : 'none';
-    
-    html += '<div class="gallery-grid">';
+    if (toolbar) toolbar.style.display = 'flex';
+
+    const de = currentLang === 'de';
+    const L = (o) => de ? o.label_de : o.label_en;
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const opts = (list) => list.map(o => `<option value="${o.value}">${L(o)}</option>`).join('');
+    const partOpts = opts(VESSEL_PARTS);
+    const decoOpts = opts(DECO_TYPES);
+    const decoTechOpts = opts(DECO_TECHNIQUES);
+    const lbkOpts = opts(LBK_BAND_TYPES);
+    const rimFormOpts = opts(RIM_FORMS);
+    const colorMap = {'Blau':'#4488cc','Rot':'#cc4444','Grün':'#44aa66','Braun':'#a0774a','Orange':'#dd8833','Gelb':'#ccaa33','Weiß':'#e8e4de','Grau':'#888','Schwarz':'#444','Violett':'#8855aa'};
+    const chevron = '<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>';
+    const sel = (cur, value) => cur === value ? ' selected' : '';
+    const field = (label, control, attrs = '') => `<label class="frag-field"${attrs}><span>${label}</span>${control}</label>`;
+
+    let html = '<div class="gallery-grid">';
     activePieces.forEach((p, idx) => {
         const cid = p.cluster ?? -1;
-        const color = cid >= 0 ? CLUSTER_COLORS[cid % CLUSTER_COLORS.length] : '#B0B0B0';
-        const colorMap = {'Blau':'#4488cc','Rot':'#cc4444','Grün':'#44aa66','Braun':'#a0774a','Orange':'#dd8833','Gelb':'#ccaa33','Weiß':'#e8e4de','Grau':'#888','Schwarz':'#444','Violett':'#8855aa'};
-        
-        // Diagnostic classification
+        const groupColor = cid >= 0 ? CLUSTER_COLORS[cid % CLUSTER_COLORS.length] : null;
         const isDiag = isDiagnostic(p);
-        const diagLabel = isDiag 
-            ? (currentLang === 'de' ? '🔍 Diagnostisch' : '🔍 Diagnostic')
-            : (currentLang === 'de' ? '◻ Wandscherbe' : '◻ Body sherd');
-        const diagColor = isDiag ? 'var(--accent)' : 'var(--text-muted)';
-        const diagBg = isDiag ? 'rgba(99,102,241,0.1)' : 'transparent';
-        
-        html += `<div class="gallery-item" style="${isDiag ? 'border-color:var(--accent);' : ''}position:relative;">
-            <label style="position:absolute;top:6px;left:6px;z-index:2;cursor:pointer;">
-                <input type="checkbox" class="gallery-select-cb" data-idx="${idx}" onchange="updateSelectedCount()" style="width:16px;height:16px;cursor:pointer;">
-            </label>
-            <div class="gallery-item-border" style="background:${isDiag ? 'var(--accent)' : color};"></div>
-            ${p.thumbnailDataUrl ? `<img class="gallery-thumb" src="${p.thumbnailDataUrl}" alt="${p.id}">` : '<div style="width:100%;aspect-ratio:1;background:var(--bg-secondary);"></div>'}
-            <div class="gallery-info">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div class="gallery-id">${p.id.substring(0, 11)}</div>
-                    <span style="font-size:9px;padding:1px 6px;border-radius:8px;background:${diagBg};color:${diagColor};font-weight:600;">${diagLabel}</span>
-                </div>
-                <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" 
-                       onchange="setPieceField(${idx}, 'name', this.value)"
-                       style="width:100%;font-size:12px;color:var(--text-secondary);background:transparent;border:none;border-bottom:1px dashed var(--border);padding:2px 0;margin-top:2px;"
-                       title="${currentLang === 'de' ? 'Klicken zum Bearbeiten' : 'Click to edit'}">
+        const diagLabel = isDiag ? (de ? 'Diagnostisch' : 'Diagnostic') : (de ? 'Wandscherbe' : 'Body sherd');
+        const showRim = p.vessel_part === 'rand';
+        const showLbk = p.deco_type === 'ritzlinien' || p.deco_type === 'gurtfurchen' || p._culture_key === 'lbk';
+        const open = _openFragEdits.has(p.id) ? ' open' : '';
+
+        html += `<article class="gallery-item${isDiag ? ' is-diagnostic' : ''}" data-idx="${idx}">
+            <div class="frag-media">
+                <label class="frag-select" title="${de ? 'Auswählen' : 'Select'}">
+                    <input type="checkbox" class="gallery-select-cb" data-idx="${idx}" onchange="updateSelectedCount()" aria-label="${esc(p.id)} ${de ? 'auswählen' : 'select'}">
+                </label>
+                ${groupColor ? `<span class="frag-group" style="--c:${groupColor}"><i></i>${de ? 'Gruppe' : 'Group'} ${cid + 1}</span>` : ''}
+                ${p.thumbnailDataUrl ? `<img src="${p.thumbnailDataUrl}" alt="${esc(p.id)}" loading="lazy">` : '<div class="frag-placeholder"></div>'}
             </div>
-            <div class="gallery-tags">
-                <span class="gallery-tag t-mat">${(MATERIAL_TYPES[p.material_type] || {}).icon || '🏺'} ${p.material || '?'}</span>
-                <span class="gallery-tag t-color" style="border-left-color:${colorMap[p.color_name] || '#999'};" title="${p.munsell || ''}">${p.color_name || '?'}${p.munsell ? ' · ' + p.munsell : ''}</span>
-                ${p.vessel_part ? `<span class="gallery-tag t-part">${getPartLabel(p.vessel_part)}</span>` : ''}
-                ${p.deco_type && p.deco_type !== 'keine' ? `<span class="gallery-tag t-deco">${getDecoLabel(p.deco_type)}</span>` : ''}
-                ${p.has_decoration && !p.deco_type ? `<span class="gallery-tag t-deco">Deko?</span>` : ''}
-                ${p.orientation_hint ? `<span class="gallery-tag" style="border-left:3px solid #6b7280;font-style:italic;" title="${p.orientation_hint.confidence}">${p.orientation_hint.hint}</span>` : ''}
-            </div>
-            <div class="gallery-props">
-                <div class="gallery-prop-row">
-                    <label>🏺</label>
-                    <select onchange="setVesselPart(${idx}, this.value)" title="${currentLang === 'de' ? 'Gefäßbereich' : 'Vessel part'}">
-                        ${partOpts.replace(`value="${p.vessel_part || ''}"`, `value="${p.vessel_part || ''}" selected`)}
-                    </select>
+            <div class="frag-body">
+                <div class="frag-head">
+                    <code class="frag-id">${esc(p.id)}</code>
+                    <span class="frag-diag${isDiag ? ' is-diag' : ''}">${diagLabel}</span>
                 </div>
-                <div class="gallery-prop-row" style="${p.vessel_part === 'rand' ? '' : 'display:none;'}" data-rimform-row="${idx}">
-                    <label style="font-size:9px;">↗️</label>
-                    <select onchange="setPieceField(${idx}, 'rim_form', this.value)" title="${currentLang === 'de' ? 'Randform' : 'Rim form'}">
-                        ${rimFormOpts}
-                    </select>
+                <input type="text" class="frag-name" value="${esc(p.name || '')}" placeholder="${de ? 'Name' : 'Name'}"
+                       onchange="setPieceField(${idx}, 'name', this.value)" aria-label="${de ? 'Name des Fragments' : 'Fragment name'}">
+                <div class="gallery-tags">
+                    <span class="gallery-tag">${esc(p.material || '?')}</span>
+                    <span class="gallery-tag" title="${esc(p.munsell || '')}"><i class="swatch" style="--c:${colorMap[p.color_name] || '#999'}"></i>${esc(p.color_name || '?')}${p.munsell ? ` <span class="munsell">${esc(p.munsell)}</span>` : ''}</span>
+                    ${p.vessel_part && getPartLabel(p.vessel_part) ? `<span class="gallery-tag">${getPartLabel(p.vessel_part)}</span>` : ''}
+                    ${p.deco_type && p.deco_type !== 'keine' && getDecoLabel(p.deco_type) ? `<span class="gallery-tag">${getDecoLabel(p.deco_type)}</span>` : ''}
+                    ${p.has_decoration && !p.deco_type ? `<span class="gallery-tag">${de ? 'Verzierung?' : 'Decoration?'}</span>` : ''}
+                    ${p.orientation_hint ? `<span class="gallery-tag" title="${esc(p.orientation_hint.confidence)}"><em>${esc(p.orientation_hint.hint)}</em></span>` : ''}
                 </div>
-                <div class="gallery-prop-row">
-                    <label>🎨</label>
-                    <select onchange="setDecoType(${idx}, this.value)" title="${currentLang === 'de' ? 'Dekorationsart' : 'Decoration type'}">
-                        ${decoOpts.replace(`value="${p.deco_type || ''}"`, `value="${p.deco_type || ''}" selected`)}
-                    </select>
-                </div>
-                <div class="gallery-prop-row">
-                    <label style="font-size:9px;">🔧</label>
-                    <select onchange="setPieceField(${idx}, 'deco_technique', this.value)" title="${currentLang === 'de' ? 'Verzierungstechnik' : 'Decoration technique'}">
-                        ${decoTechOpts}
-                    </select>
-                </div>
-                <div class="gallery-prop-row" style="${p.deco_type === 'ritzlinien' || p.deco_type === 'gurtfurchen' || p._culture_key === 'lbk' ? '' : 'display:none;'}" data-lbk-row="${idx}">
-                    <label style="font-size:9px;">〰️</label>
-                    <select onchange="setPieceField(${idx}, 'lbk_band_type', this.value)" title="${currentLang === 'de' ? 'LBK-Bandtyp' : 'LBK Band Type'}">
-                        ${lbkOpts}
-                    </select>
-                </div>
-                <div class="gallery-prop-row">
-                    <label style="font-size:9px;">📐</label>
-                    <select onchange="setPieceField(${idx}, 'completeness', this.value)" title="${currentLang === 'de' ? 'Erhaltung / Vollständigkeit' : 'Preservation / Completeness'}">
-                        <option value="">${currentLang === 'de' ? '— Erhaltung —' : '— Preservation —'}</option>
-                        <option value="vollstaendig" ${p.completeness === 'vollstaendig' ? 'selected' : ''}>${currentLang === 'de' ? 'Vollständig / Ganz' : 'Complete'}</option>
-                        <option value="grossfragment" ${p.completeness === 'grossfragment' ? 'selected' : ''}>${currentLang === 'de' ? 'Großfragment (>50%)' : 'Large fragment (>50%)'}</option>
-                        <option value="fragment" ${p.completeness === 'fragment' ? 'selected' : ''}>${currentLang === 'de' ? 'Fragment (10-50%)' : 'Fragment (10-50%)'}</option>
-                        <option value="kleinfragment" ${p.completeness === 'kleinfragment' ? 'selected' : ''}>${currentLang === 'de' ? 'Kleinfragment (<10%)' : 'Small fragment (<10%)'}</option>
-                        <option value="splitter" ${p.completeness === 'splitter' ? 'selected' : ''}>${currentLang === 'de' ? 'Splitter' : 'Chip/Splinter'}</option>
-                    </select>
-                </div>
-                <div class="gallery-prop-row">
-                    <label style="font-size:9px;">⚖️</label>
-                    <input type="number" step="0.1" min="0" placeholder="${currentLang === 'de' ? 'Gewicht (g)' : 'Weight (g)'}" 
-                           value="${p.weight_g || ''}" onchange="setPieceField(${idx}, 'weight_g', parseFloat(this.value))"
-                           style="flex:1;padding:4px 6px;font-size:11px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);width:60px;">
-                </div>
-                <div class="gallery-prop-row">
-                    <label style="font-size:9px;">✋</label>
-                    <select onchange="setPieceField(${idx}, 'haptics', this.value)" title="${currentLang === 'de' ? 'Haptik/Oberfläche' : 'Haptics/Surface'}">
-                        <option value="">${currentLang === 'de' ? '— Haptik —' : '— Haptics —'}</option>
-                        <option value="rau" ${p.haptics === 'rau' ? 'selected' : ''}>${currentLang === 'de' ? 'Rau / Sandig' : 'Rough / Sandy'}</option>
-                        <option value="glatt" ${p.haptics === 'glatt' ? 'selected' : ''}>${currentLang === 'de' ? 'Glatt' : 'Smooth'}</option>
-                        <option value="poliert" ${p.haptics === 'poliert' ? 'selected' : ''}>${currentLang === 'de' ? 'Poliert / Glänzend' : 'Polished / Glossy'}</option>
-                        <option value="seifig" ${p.haptics === 'seifig' ? 'selected' : ''}>${currentLang === 'de' ? 'Seifig / Fettig' : 'Soapy / Greasy'}</option>
-                        <option value="koernig" ${p.haptics === 'koernig' ? 'selected' : ''}>${currentLang === 'de' ? 'Körnig / Grob' : 'Gritty / Coarse'}</option>
-                        <option value="mehlig" ${p.haptics === 'mehlig' ? 'selected' : ''}>${currentLang === 'de' ? 'Mehlig / Weich' : 'Chalky / Soft'}</option>
-                        <option value="hart" ${p.haptics === 'hart' ? 'selected' : ''}>${currentLang === 'de' ? 'Hart / Gesintert' : 'Hard / Sintered'}</option>
-                    </select>
-                </div>
-                <details style="margin-top:4px;cursor:pointer;">
-                    <summary style="font-size:10px;color:var(--text-muted);padding:2px 0;">📏 Morphometrie & Herstellung</summary>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
-                        <input type="number" step="0.1" min="0" placeholder="${currentLang === 'de' ? '⌀ Durchm. (cm)' : '⌀ Diam. (cm)'}" 
-                               value="${p.diameter_cm || ''}" onchange="setPieceField(${idx}, 'diameter_cm', parseFloat(this.value))"
-                               title="${currentLang === 'de' ? 'Durchmesser in cm' : 'Diameter in cm'}"
-                               style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                        <input type="number" step="0.1" min="0" placeholder="${currentLang === 'de' ? 'Wandst. (mm)' : 'Wall th. (mm)'}" 
-                               value="${p.wall_thickness_mm || ''}" onchange="setPieceField(${idx}, 'wall_thickness_mm', parseFloat(this.value))"
-                               title="${currentLang === 'de' ? 'Wandstärke in mm' : 'Wall thickness in mm'}"
-                               style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                        <input type="number" step="0.1" min="0" placeholder="${currentLang === 'de' ? 'Randst. (mm)' : 'Rim th. (mm)'}" 
-                               value="${p.rim_thickness_mm || ''}" onchange="setPieceField(${idx}, 'rim_thickness_mm', parseFloat(this.value))"
-                               title="${currentLang === 'de' ? 'Randstärke in mm' : 'Rim thickness in mm'}"
-                               style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                        <input type="number" step="1" min="0" max="100" placeholder="${currentLang === 'de' ? 'Erhalt. (%)' : 'Preserv. (%)'}" 
-                               value="${p.preservation_pct || ''}" onchange="setPieceField(${idx}, 'preservation_pct', parseInt(this.value))"
-                               title="${currentLang === 'de' ? 'Erhaltung in % des Gefäßumfangs' : 'Preservation as % of vessel circumference'}"
-                               style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                        <input type="number" step="1" min="0" max="180" placeholder="${currentLang === 'de' ? 'Neigung (°)' : 'Inclin. (°)'}" 
-                               value="${p.inclination_deg || ''}" onchange="setPieceField(${idx}, 'inclination_deg', parseInt(this.value))"
-                               title="${currentLang === 'de' ? 'Wandneigung in Grad' : 'Wall inclination in degrees'}"
-                               style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                        <select onchange="setPieceField(${idx}, 'manufacturing', this.value)"
-                                title="${currentLang === 'de' ? 'Herstellungstechnik' : 'Manufacturing technique'}"
-                                style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                            <option value="">${currentLang === 'de' ? 'Herstellung' : 'Manufacturing'}</option>
-                            <option value="handgemacht" ${p.manufacturing === 'handgemacht' ? 'selected' : ''}>${currentLang === 'de' ? 'Handgemacht' : 'Handmade'}</option>
-                            <option value="scheibe" ${p.manufacturing === 'scheibe' ? 'selected' : ''}>${currentLang === 'de' ? 'Scheibengedreht' : 'Wheel-thrown'}</option>
-                            <option value="nachgedreht" ${p.manufacturing === 'nachgedreht' ? 'selected' : ''}>${currentLang === 'de' ? 'Nachgedreht' : 'Wheel-finished'}</option>
-                            <option value="wulst" ${p.manufacturing === 'wulst' ? 'selected' : ''}>${currentLang === 'de' ? 'Wulsttechnik' : 'Coil-built'}</option>
-                            <option value="platte" ${p.manufacturing === 'platte' ? 'selected' : ''}>${currentLang === 'de' ? 'Plattentechnik' : 'Slab-built'}</option>
-                            <option value="form" ${p.manufacturing === 'form' ? 'selected' : ''}>${currentLang === 'de' ? 'Formgefertigt' : 'Mold-made'}</option>
-                            <option value="unbestimmt" ${p.manufacturing === 'unbestimmt' ? 'selected' : ''}>${currentLang === 'de' ? 'Unbestimmt' : 'Undetermined'}</option>
-                        </select>
-                    </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;">
-                        <select onchange="setPieceField(${idx}, 'vessel_form', this.value)"
-                                title="${currentLang === 'de' ? 'Gefäßform' : 'Vessel form'}"
-                                style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                            ${VESSEL_FORMS.map(v => `<option value="${v.value}" ${p.vessel_form === v.value ? 'selected' : ''}>${currentLang === 'de' ? v.label_de : v.label_en}</option>`).join('')}
-                        </select>
-                        <select onchange="setPieceField(${idx}, 'firing_atmosphere', this.value)"
-                                title="${currentLang === 'de' ? 'Brandatmosphäre' : 'Firing atmosphere'}"
-                                style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                            ${FIRING_ATMOSPHERES.map(v => `<option value="${v.value}" ${p.firing_atmosphere === v.value ? 'selected' : ''}>${currentLang === 'de' ? v.label_de : v.label_en}</option>`).join('')}
-                        </select>
-                        <select onchange="setPieceField(${idx}, 'fracture_type', this.value)"
-                                title="${currentLang === 'de' ? 'Bruchstruktur' : 'Fracture structure'}"
-                                style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                            ${FRACTURE_TYPES.map(v => `<option value="${v.value}" ${p.fracture_type === v.value ? 'selected' : ''}>${currentLang === 'de' ? v.label_de : v.label_en}</option>`).join('')}
-                        </select>
-                        <select onchange="setPieceField(${idx}, 'firing_hardness', this.value)"
-                                title="${currentLang === 'de' ? 'Brandhärte' : 'Firing hardness'}"
-                                style="padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">
-                            ${FIRING_HARDNESS.map(v => `<option value="${v.value}" ${p.firing_hardness === v.value ? 'selected' : ''}>${currentLang === 'de' ? v.label_de : v.label_en}</option>`).join('')}
-                        </select>
+                <details class="frag-edit" data-frag-id="${esc(p.id)}"${open} ontoggle="this.open ? _openFragEdits.add(this.dataset.fragId) : _openFragEdits.delete(this.dataset.fragId)">
+                    <summary>${T('edit_fragment')}${chevron}</summary>
+                    <div class="frag-fields">
+                        ${field(de ? 'Gefäßbereich' : 'Vessel part', `<select data-field="vessel_part" onchange="setVesselPart(${idx}, this.value)">${partOpts}</select>`)}
+                        ${field(de ? 'Randform' : 'Rim form', `<select data-field="rim_form" onchange="setPieceField(${idx}, 'rim_form', this.value)">${rimFormOpts}</select>`, ` data-rimform-row="${idx}" style="${showRim ? '' : 'display:none;'}"`)}
+                        ${field(de ? 'Verzierung' : 'Decoration', `<select data-field="deco_type" onchange="setDecoType(${idx}, this.value)">${decoOpts}</select>`)}
+                        ${field(de ? 'Technik' : 'Technique', `<select data-field="deco_technique" onchange="setPieceField(${idx}, 'deco_technique', this.value)">${decoTechOpts}</select>`)}
+                        ${field(de ? 'LBK-Bandtyp' : 'LBK band', `<select data-field="lbk_band_type" onchange="setPieceField(${idx}, 'lbk_band_type', this.value)">${lbkOpts}</select>`, ` data-lbk-row="${idx}" style="${showLbk ? '' : 'display:none;'}"`)}
+                        ${field(de ? 'Erhaltung' : 'Preservation', `<select data-field="completeness" onchange="setPieceField(${idx}, 'completeness', this.value)">
+                            <option value="">—</option>
+                            <option value="vollstaendig"${sel(p.completeness, 'vollstaendig')}>${de ? 'Vollständig / Ganz' : 'Complete'}</option>
+                            <option value="grossfragment"${sel(p.completeness, 'grossfragment')}>${de ? 'Großfragment (>50%)' : 'Large fragment (>50%)'}</option>
+                            <option value="fragment"${sel(p.completeness, 'fragment')}>Fragment (10–50%)</option>
+                            <option value="kleinfragment"${sel(p.completeness, 'kleinfragment')}>${de ? 'Kleinfragment (<10%)' : 'Small fragment (<10%)'}</option>
+                            <option value="splitter"${sel(p.completeness, 'splitter')}>${de ? 'Splitter' : 'Chip/Splinter'}</option>
+                        </select>`)}
+                        ${field(de ? 'Gewicht (g)' : 'Weight (g)', `<input type="number" step="0.1" min="0" value="${p.weight_g || ''}" onchange="setPieceField(${idx}, 'weight_g', parseFloat(this.value))">`)}
+                        ${field(de ? 'Haptik' : 'Surface', `<select data-field="haptics" onchange="setPieceField(${idx}, 'haptics', this.value)">
+                            <option value="">—</option>
+                            <option value="rau"${sel(p.haptics, 'rau')}>${de ? 'Rau / Sandig' : 'Rough / Sandy'}</option>
+                            <option value="glatt"${sel(p.haptics, 'glatt')}>${de ? 'Glatt' : 'Smooth'}</option>
+                            <option value="poliert"${sel(p.haptics, 'poliert')}>${de ? 'Poliert / Glänzend' : 'Polished / Glossy'}</option>
+                            <option value="seifig"${sel(p.haptics, 'seifig')}>${de ? 'Seifig / Fettig' : 'Soapy / Greasy'}</option>
+                            <option value="koernig"${sel(p.haptics, 'koernig')}>${de ? 'Körnig / Grob' : 'Gritty / Coarse'}</option>
+                            <option value="mehlig"${sel(p.haptics, 'mehlig')}>${de ? 'Mehlig / Weich' : 'Chalky / Soft'}</option>
+                            <option value="hart"${sel(p.haptics, 'hart')}>${de ? 'Hart / Gesintert' : 'Hard / Sintered'}</option>
+                        </select>`)}
+                        <details class="frag-more">
+                            <summary>${de ? 'Morphometrie und Herstellung' : 'Morphometry and manufacturing'}${chevron}</summary>
+                            <div class="frag-more-grid">
+                                <input type="number" step="0.1" min="0" placeholder="${de ? '⌀ Durchm. (cm)' : '⌀ Diam. (cm)'}" value="${p.diameter_cm || ''}" onchange="setPieceField(${idx}, 'diameter_cm', parseFloat(this.value))" title="${de ? 'Durchmesser in cm' : 'Diameter in cm'}">
+                                <input type="number" step="0.1" min="0" placeholder="${de ? 'Wandst. (mm)' : 'Wall th. (mm)'}" value="${p.wall_thickness_mm || ''}" onchange="setPieceField(${idx}, 'wall_thickness_mm', parseFloat(this.value))" title="${de ? 'Wandstärke in mm' : 'Wall thickness in mm'}">
+                                <input type="number" step="0.1" min="0" placeholder="${de ? 'Randst. (mm)' : 'Rim th. (mm)'}" value="${p.rim_thickness_mm || ''}" onchange="setPieceField(${idx}, 'rim_thickness_mm', parseFloat(this.value))" title="${de ? 'Randstärke in mm' : 'Rim thickness in mm'}">
+                                <input type="number" step="1" min="0" max="100" placeholder="${de ? 'Erhalt. (%)' : 'Preserv. (%)'}" value="${p.preservation_pct || ''}" onchange="setPieceField(${idx}, 'preservation_pct', parseInt(this.value))" title="${de ? 'Erhaltung in % des Gefäßumfangs' : 'Preservation as % of vessel circumference'}">
+                                <input type="number" step="1" min="0" max="180" placeholder="${de ? 'Neigung (°)' : 'Inclin. (°)'}" value="${p.inclination_deg || ''}" onchange="setPieceField(${idx}, 'inclination_deg', parseInt(this.value))" title="${de ? 'Wandneigung in Grad' : 'Wall inclination in degrees'}">
+                                <select onchange="setPieceField(${idx}, 'manufacturing', this.value)" title="${de ? 'Herstellungstechnik' : 'Manufacturing technique'}">
+                                    <option value="">${de ? 'Herstellung' : 'Manufacturing'}</option>
+                                    <option value="handgemacht"${sel(p.manufacturing, 'handgemacht')}>${de ? 'Handgemacht' : 'Handmade'}</option>
+                                    <option value="scheibe"${sel(p.manufacturing, 'scheibe')}>${de ? 'Scheibengedreht' : 'Wheel-thrown'}</option>
+                                    <option value="nachgedreht"${sel(p.manufacturing, 'nachgedreht')}>${de ? 'Nachgedreht' : 'Wheel-finished'}</option>
+                                    <option value="wulst"${sel(p.manufacturing, 'wulst')}>${de ? 'Wulsttechnik' : 'Coil-built'}</option>
+                                    <option value="platte"${sel(p.manufacturing, 'platte')}>${de ? 'Plattentechnik' : 'Slab-built'}</option>
+                                    <option value="form"${sel(p.manufacturing, 'form')}>${de ? 'Formgefertigt' : 'Mold-made'}</option>
+                                    <option value="unbestimmt"${sel(p.manufacturing, 'unbestimmt')}>${de ? 'Unbestimmt' : 'Undetermined'}</option>
+                                </select>
+                                <select onchange="setPieceField(${idx}, 'vessel_form', this.value)" title="${de ? 'Gefäßform' : 'Vessel form'}">
+                                    ${VESSEL_FORMS.map(v => `<option value="${v.value}"${sel(p.vessel_form, v.value)}>${L(v)}</option>`).join('')}
+                                </select>
+                                <select onchange="setPieceField(${idx}, 'firing_atmosphere', this.value)" title="${de ? 'Brandatmosphäre' : 'Firing atmosphere'}">
+                                    ${FIRING_ATMOSPHERES.map(v => `<option value="${v.value}"${sel(p.firing_atmosphere, v.value)}>${L(v)}</option>`).join('')}
+                                </select>
+                                <select onchange="setPieceField(${idx}, 'fracture_type', this.value)" title="${de ? 'Bruchstruktur' : 'Fracture structure'}">
+                                    ${FRACTURE_TYPES.map(v => `<option value="${v.value}"${sel(p.fracture_type, v.value)}>${L(v)}</option>`).join('')}
+                                </select>
+                                <select onchange="setPieceField(${idx}, 'firing_hardness', this.value)" title="${de ? 'Brandhärte' : 'Firing hardness'}">
+                                    ${FIRING_HARDNESS.map(v => `<option value="${v.value}"${sel(p.firing_hardness, v.value)}>${L(v)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </details>
+                        <details class="frag-more">
+                            <summary>${de ? 'Quellen und Literatur' : 'Sources and references'}${chevron}</summary>
+                            <div class="frag-more-grid single">
+                                <textarea rows="2" placeholder="${de ? 'z.B. Meier-Arendt 1966, Taf. 12,3; Lüning 1967, Typ 4b' : 'e.g. Meier-Arendt 1966, Pl. 12,3'}" onchange="setPieceField(${idx}, 'source_citation', this.value)">${esc(p.source_citation || '')}</textarea>
+                                <input type="text" placeholder="${de ? 'Formenklassifizierung (z.B. Lüning 1967)' : 'Form classification (e.g. Lüning 1967)'}" value="${esc(p.form_classification || '')}" onchange="setPieceField(${idx}, 'form_classification', this.value)">
+                                <input type="text" placeholder="${de ? 'Vergleichsfunde (Ort, Publikation)' : 'Comparable finds (site, publication)'}" value="${esc(p.comparable_finds || '')}" onchange="setPieceField(${idx}, 'comparable_finds', this.value)">
+                            </div>
+                        </details>
                     </div>
                 </details>
             </div>
-            <details style="margin-top:4px;padding:0 8px;cursor:pointer;">
-                <summary style="font-size:10px;color:var(--text-muted);padding:2px 0;">📚 ${currentLang === 'de' ? 'Quellenangaben & Literatur' : 'Source Citations & References'}</summary>
-                <div style="margin-top:4px;">
-                    <textarea placeholder="${currentLang === 'de' ? 'z.B. Meier-Arendt 1966, Taf. 12,3; Lüning 1967, Typ 4b' : 'e.g. Meier-Arendt 1966, Pl. 12,3'}"
-                              style="width:100%;padding:4px 6px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);resize:vertical;min-height:36px;"
-                              onchange="setPieceField(${idx}, 'source_citation', this.value)">${(p.source_citation || '').replace(/</g, '&lt;')}</textarea>
-                    <input type="text" placeholder="${currentLang === 'de' ? 'Formenklassifizierung (z.B. Lüning 1967)' : 'Form classification (e.g. Lüning 1967)'}"
-                           value="${(p.form_classification || '').replace(/"/g, '&quot;')}"
-                           onchange="setPieceField(${idx}, 'form_classification', this.value)"
-                           style="width:100%;padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);margin-top:4px;">
-                    <input type="text" placeholder="${currentLang === 'de' ? 'Vergleichsfunde (Ort, Publikation)' : 'Comparable finds (site, publication)'}"
-                           value="${(p.comparable_finds || '').replace(/"/g, '&quot;')}"
-                           onchange="setPieceField(${idx}, 'comparable_finds', this.value)"
-                           style="width:100%;padding:3px 5px;font-size:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);margin-top:4px;">
-                </div>
-            </details>
-            <div style="display:flex;gap:4px;margin-top:6px;padding:0 8px 8px;">
-                <button onclick="removePiece(${idx})" class="btn btn-sm" style="flex:1;font-size:10px;padding:4px 8px;background:transparent;color:#ef4444;border:1px solid #ef4444;border-radius:6px;" title="${currentLang === 'de' ? 'Fragment entfernen' : 'Remove fragment'}">🗑️ ${currentLang === 'de' ? 'Entfernen' : 'Remove'}</button>
-                <button onclick="savePieceToDB(${idx})" class="btn btn-sm" style="flex:1;font-size:10px;padding:4px 8px;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px;" title="${currentLang === 'de' ? 'In Sammlung speichern' : 'Save to collection'}">💾 ${currentLang === 'de' ? 'Speichern' : 'Save'}</button>
+            <div class="frag-actions">
+                <button onclick="savePieceToDB(${idx})" class="btn btn-secondary btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>${de ? 'Speichern' : 'Save'}</button>
+                <button onclick="removePiece(${idx})" class="btn btn-ghost btn-sm btn-remove" title="${de ? 'Fragment entfernen' : 'Remove fragment'}"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>${de ? 'Entfernen' : 'Remove'}</button>
             </div>
-        </div>`;
+        </article>`;
     });
     html += '</div>';
     container.innerHTML = html;
-    
-    // Fix: set correct selected values after innerHTML (replace trick doesn't always work)
-    setTimeout(() => {
-        activePieces.forEach((p, idx) => {
-            const item = container.querySelectorAll('.gallery-item')[idx];
-            if (!item) return;
-            const selects = item.querySelectorAll('select');
-            if (selects[0] && p.vessel_part) selects[0].value = p.vessel_part;
-            if (selects[1] && p.deco_type) selects[1].value = p.deco_type;
-            if (selects[2] && p.deco_technique) selects[2].value = p.deco_technique;
-            if (selects[3] && p.lbk_band_type) selects[3].value = p.lbk_band_type;
-            // completeness is at index 4, haptics at 5 — but completeness uses inline selected
+
+    // Set the stored values by field name. (The old version matched selects
+    // by position, which put values into the wrong dropdowns.)
+    container.querySelectorAll('.gallery-item').forEach(item => {
+        const p = activePieces[Number(item.dataset.idx)];
+        if (!p) return;
+        item.querySelectorAll('select[data-field]').forEach(selectEl => {
+            const value = p[selectEl.dataset.field];
+            if (value !== undefined && value !== null && value !== '') selectEl.value = value;
         });
-    }, 50);
+    });
+    const expandLabel = document.getElementById('gallery-expand-label');
+    if (expandLabel) expandLabel.textContent = T('expand_all');
 }
 
 function removePiece(idx) {

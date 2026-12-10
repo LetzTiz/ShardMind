@@ -21,16 +21,52 @@
     <!-- Supabase for Cloud DB & Auth -->
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
-    <!-- Google Fonts (non-blocking) -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <!-- Fonts: Spectral (headings), IBM Plex Sans (interface), IBM Plex Mono (fragment IDs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- Icons: Lucide (ISC license, lucide.dev); i-sherd: own drawing -->
+<symbol id="i-scan-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <circle cx="12" cy="12" r="3" /> <path d="m16 16-1.9-1.9" /></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol>
+<symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+<symbol id="i-boxes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z" /> <path d="m7 16.5-4.74-2.85" /> <path d="m7 16.5 5-3" /> <path d="M7 16.5v5.17" /> <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z" /> <path d="m17 16.5-5-3" /> <path d="m17 16.5 4.74-2.85" /> <path d="M17 16.5v5.17" /> <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z" /> <path d="M12 8 7.26 5.15" /> <path d="m12 8 4.74-2.85" /> <path d="M12 13.5V8" /></symbol>
+<symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></symbol>
+<symbol id="i-pencil-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" /> <path d="m8 6 2-2" /> <path d="m18 16 2-2" /> <path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m11 10 3 3" /> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol>
+<symbol id="i-circle-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+<symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-upload-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8" /> <path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" /> <path d="m9 16 3-3 3 3" /></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+<symbol id="i-sherd" viewBox="0 0 32 32"><path d="M2.6 13.4 C9.5 5.2 22.5 5.2 29.4 13.4 L27.2 15.6 L28.4 18.3 L25.3 20.9 C19.6 15.6 12.4 15.6 6.7 20.9 L4.6 18.9 L5.3 16.2 Z" fill="currentColor"/><path d="M7.4 13.6 C12.6 9.4 19.4 9.4 24.6 13.6" fill="none" stroke="var(--bg-sidebar, #fff)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.2 1.8"/></symbol>
+</svg>
 
 <!-- ======================= LOADING SCREEN ======================= -->
 <div id="loading-screen">
-    <div class="loading-logo">🏺 ShardMind</div>
+    <div class="loading-logo">ShardMind</div>
     <div class="loading-bar"><div class="loading-bar-inner"></div></div>
     <div class="loading-text" id="loading-status">Initializing...</div>
     <div class="loading-packages" id="loading-packages">Loading Python environment...</div>
@@ -52,7 +88,7 @@
 <!-- ======================= COOKIE BANNER ======================= -->
 <div id="cookie-banner">
     <div class="cookie-content">
-        <div class="cookie-title" id="cookie-title">🍪 Wir verwenden Cookies</div>
+        <div class="cookie-title" id="cookie-title">Wir verwenden Cookies</div>
         <div class="cookie-text" id="cookie-text">
             Diese App verwendet Cookies für die Funktionalität und zum Speichern Ihrer Einstellungen.
         </div>
@@ -68,10 +104,10 @@
         </div>
         <div class="cookie-btns">
             <button class="btn btn-primary" onclick="acceptAllCookies()">
-                <span id="btn-accept-all">✅ Alle akzeptieren</span>
+                <span id="btn-accept-all">Alle akzeptieren</span>
             </button>
             <button class="btn btn-secondary" onclick="acceptNecessaryCookies()">
-                <span id="btn-accept-necessary">⚙️ Nur notwendige</span>
+                <span id="btn-accept-necessary">Nur notwendige</span>
             </button>
         </div>
     </div>
@@ -80,22 +116,24 @@
 <!-- ======================= LOGIN PAGE ======================= -->
 <div id="login-page">
     <div class="login-container">
+        <button class="btn btn-ghost btn-sm login-theme" type="button" data-theme-toggle onclick="toggleTheme()"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span class="theme-label">Hell</span></button>
         <div class="login-header">
-            <h1>🏺 ShardMind</h1>
+            <h1><svg class="brand-mark" aria-hidden="true"><use href="#i-sherd"/></svg>ShardMind</h1>
+            <div class="scale-bar" aria-hidden="true"></div>
             <p id="login-tagline">Archäologische Fragmentanalyse & Rekonstruktion</p>
         </div>
 
         <div style="display:flex; justify-content:center; margin-bottom:20px;">
             <div class="lang-toggle">
-                <button class="lang-btn active" id="lang-de-btn" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
-                <button class="lang-btn" id="lang-en-btn" onclick="setLanguage('en')">🇬🇧 English</button>
+                <button class="lang-btn active" id="lang-de-btn" onclick="setLanguage('de')">Deutsch</button>
+                <button class="lang-btn" id="lang-en-btn" onclick="setLanguage('en')">English</button>
             </div>
         </div>
 
         <div class="login-card">
             <div class="login-tabs">
-                <button class="login-tab active" onclick="showLoginTab('login')" id="tab-login-btn">🔐 Anmelden</button>
-                <button class="login-tab" onclick="showLoginTab('register')" id="tab-register-btn">📝 Registrieren</button>
+                <button class="login-tab active" onclick="showLoginTab('login')" id="tab-login-btn">Anmelden</button>
+                <button class="login-tab" onclick="showLoginTab('register')" id="tab-register-btn">Registrieren</button>
             </div>
 
             <form class="login-form active" id="login-form" onsubmit="return handleLogin(event)">
@@ -107,7 +145,7 @@
                     <label id="lbl-password">Passwort</label>
                     <input type="password" id="login-password" required autocomplete="current-password">
                 </div>
-                <button class="btn btn-primary btn-full" type="submit" id="btn-login">🔐 Anmelden</button>
+                <button class="btn btn-primary btn-full" type="submit" id="btn-login">Anmelden</button>
                 <div id="login-error" style="color:var(--error);font-size:13px;display:none;text-align:center;margin-top:4px;"></div>
             </form>
 
@@ -134,177 +172,116 @@
                 <div style="padding:10px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);border-radius:var(--radius);font-size:12px;color:var(--info);" id="account-info-text">
                     ☁️ Dein Account wird sicher in der Cloud gespeichert — du kannst dich von jedem Gerät anmelden.
                 </div>
-                <button class="btn btn-primary btn-full" type="submit" id="btn-register">📝 Registrieren</button>
+                <button class="btn btn-primary btn-full" type="submit" id="btn-register">Registrieren</button>
                 <div id="register-msg" style="font-size:13px;display:none;text-align:center;margin-top:4px;"></div>
             </form>
         </div>
 
         <div style="text-align:center;margin-top:14px;">
-            <button class="btn btn-secondary btn-full" type="button" id="btn-guest" onclick="startGuestSession()">👀 Ohne Konto ausprobieren</button>
+            <button class="btn btn-secondary btn-full" type="button" id="btn-guest" onclick="startGuestSession()">Ohne Konto ausprobieren</button>
             <div id="guest-hint" style="color:var(--text-muted);font-size:12px;margin-top:6px;">Alles bleibt lokal in diesem Browser.</div>
         </div>
 
         <div style="text-align:center;margin-top:16px;">
-            <span style="color:var(--text-muted);font-size:12px;">🔒 <span id="privacy-link-text">Datenschutzerklärung</span> | ShardMind <span class="app-version-display">v2.8</span></span>
+            <span style="color:var(--text-muted);font-size:12px;"><span id="privacy-link-text">Datenschutzerklärung</span> | ShardMind <span class="app-version-display">v2.8</span></span>
         </div>
     </div>
 </div>
 
 <!-- ======================= MAIN APP ======================= -->
 <div id="app-page">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <span class="sidebar-logo">🏺 ShardMind</span>
-            <span class="sidebar-version app-version-display">v2.8</span>
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+        <div class="brand">
+            <svg class="brand-mark" aria-hidden="true"><use href="#i-sherd"/></svg>
+            <span class="brand-name">ShardMind</span>
+            <button class="icon-btn sidebar-close" onclick="toggleMobileSidebar(false)" aria-label="Menü schließen"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="sidebar-user">
-            <span>👤 <span id="sidebar-username"></span></span>
-            <button class="btn btn-sm btn-secondary" onclick="handleLogout()" title="Logout">🚪</button>
+            <span class="user-avatar" id="sidebar-avatar" aria-hidden="true">?</span>
+            <span class="user-name" id="sidebar-username"></span>
+            <button class="icon-btn" type="button" data-theme-toggle onclick="toggleTheme()"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+            <button class="icon-btn" onclick="handleLogout()" title="Abmelden" aria-label="Abmelden"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg></button>
         </div>
 
-        <div class="lang-toggle" style="width:100%;">
-            <button class="lang-btn active" id="app-lang-de" onclick="setLanguage('de')" style="flex:1;">🇩🇪</button>
-            <button class="lang-btn" id="app-lang-en" onclick="setLanguage('en')" style="flex:1;">🇬🇧</button>
-        </div>
-
-        <div class="sidebar-divider"></div>
-
-        <!-- Python Engine Status -->
-        <div class="py-status-bar loading" id="py-status-bar">
-            <div class="py-status-dot"></div>
-            <span id="py-status-text">Python-Engine lädt...</span>
-            <button class="py-retry-btn" id="py-retry-btn" style="display:none;" onclick="retryPyLoad()">↻ Retry</button>
-        </div>
-        
-        <!-- Offline indicator -->
-        <div id="offline-indicator" style="display:none;padding:6px 12px;background:var(--warning);color:#000;font-size:11px;font-weight:600;border-radius:var(--radius);margin:4px 12px;text-align:center;">
-            📡 Offline-Modus — Analyse läuft lokal, kein Internet nötig
-        </div>
-
-        <div class="sidebar-section-title" id="sidebar-upload-title">📤 FOTOS HOCHLADEN</div>
-        <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
-            <div class="icon">📷</div>
-            <div class="label" id="upload-label">JPG, PNG — Fragmente auf hellem Hintergrund</div>
-            <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg">
-        </div>
-        <div style="padding:4px 8px 8px;font-size:10px;color:var(--text-muted);line-height:1.4;" id="lab-hint">
-            💡 Beste Ergebnisse mit gereinigten, getrockneten Fragmenten im Labor. Gelände-Aufnahmen mit Verschmutzung können die Segmentierung beeinträchtigen.
-        </div>
-        <div class="upload-files-list" id="upload-files-list"></div>
-
-        <!-- Material type selector -->
-        <div style="padding:0 12px 8px;">
-            <label style="font-size:10px;color:var(--text-muted);font-weight:600;letter-spacing:0.5px;display:block;margin-bottom:4px;" id="lbl-material-type">MATERIALART</label>
-            <select id="material-type-select" style="width:100%;padding:6px 8px;font-size:12px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);"
-                    onchange="setMaterialType(this.value)">
-                <option value="keramik" selected>🏺 Keramik / Pottery</option>
-                <option value="glas">🪟 Glas / Glass</option>
-                <option value="stein">🪨 Stein / Lithik</option>
-                <option value="metall">⚙️ Metall / Metal</option>
-                <option value="knochen">🦴 Knochen / Bone</option>
-                <option value="holz">🪵 Holz / Wood</option>
-                <option value="sonstiges">📦 Sonstiges / Other</option>
-            </select>
-        </div>
-
-        <div class="sidebar-divider"></div>
-
-        <div class="slider-group">
-            <div class="slider-label">
-                <span id="lbl-min-size">Min. Fragmentgröße</span>
-                <span id="val-min-size">150</span>
+        <nav class="side-nav">
+            <div class="nav-group">
+                <div class="nav-group-label tab-label" data-key="nav_capture">Erfassen</div>
+                <button class="tab-btn active" data-tab="start" onclick="switchTab('start')" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-scan-search"/></svg><span class="tab-label" data-key="tab_start">Analyse</span></button>
+                <button class="tab-btn" data-tab="context" onclick="switchTab('context')"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-list"/></svg><span class="tab-label" data-key="tab_context">Fundkontext</span></button>
             </div>
-            <input type="range" id="slider-min-size" min="50" max="1000" value="150"
-                   oninput="document.getElementById('val-min-size').textContent=this.value">
-        </div>
-
-        <div class="slider-group">
-            <div class="slider-label">
-                <span id="lbl-cluster-sens">Gruppierungsstärke</span>
-                <span id="val-cluster-sens">40</span>
+            <div class="nav-group">
+                <div class="nav-group-label tab-label" data-key="nav_fragments">Fragmente</div>
+                <button class="tab-btn" data-tab="gallery" onclick="switchTab('gallery')"><svg class="icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span class="tab-label" data-key="tab_gallery">Galerie</span></button>
+                <button class="tab-btn" data-tab="groups" onclick="switchTab('groups')"><svg class="icon" aria-hidden="true"><use href="#i-boxes"/></svg><span class="tab-label" data-key="tab_groups">Gruppen</span></button>
+                <button class="tab-btn" data-tab="reconstruction" onclick="switchTab('reconstruction')"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg><span class="tab-label" data-key="tab_reconstruction">Rekonstruktion</span></button>
             </div>
-            <input type="range" id="slider-cluster-sens" min="10" max="80" value="40"
-                   oninput="document.getElementById('val-cluster-sens').textContent=this.value">
-        </div>
-
-        <div class="slider-group">
-            <div class="slider-label">
-                <span id="lbl-separation">Trennungs-Empfindlichkeit</span>
-                <span id="val-separation">0.5</span>
+            <div class="nav-group">
+                <div class="nav-group-label tab-label" data-key="nav_identify">Bestimmen</div>
+                <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')"><svg class="icon" aria-hidden="true"><use href="#i-pencil-ruler"/></svg><span class="tab-label" data-key="tab_profile">Profilschnitt</span></button>
+                <button class="tab-btn" data-tab="decoration" onclick="switchTab('decoration')"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg><span class="tab-label" data-key="tab_decoration">Verzierung</span></button>
+                <button class="tab-btn" data-tab="culture" onclick="switchTab('culture')"><svg class="icon" aria-hidden="true"><use href="#i-landmark"/></svg><span class="tab-label" data-key="tab_culture">Kulturstufe</span></button>
             </div>
-            <input type="range" id="slider-separation" min="0" max="10" value="5"
-                   oninput="document.getElementById('val-separation').textContent=(this.value/10).toFixed(1)">
-        </div>
-
-        <div class="form-group">
-            <label id="lbl-detection-mode">Erkennungsmodus</label>
-            <select id="select-mode">
-                <option value="porcelain">🏺 Porzellan/Keramik (Labor)</option>
-                <option value="auto">🔄 Automatisch</option>
-                <option value="light_bg">⬜ Heller Hintergrund</option>
-                <option value="dark_bg">⬛ Dunkler Hintergrund</option>
-                <option value="high_contrast">🎯 Hoher Kontrast</option>
-                <option value="aerial">🛩️ Luftbild / Drohne</option>
-                <option value="field_survey">🥾 Feldbegehung / Survey</option>
-            </select>
-            <div id="mode-hint" style="font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.3;"></div>
-        </div>
-
-        <div class="form-group">
-            <label id="lbl-project">Projekt/Grabung</label>
-            <input type="text" id="input-project" value="Project_2025">
-        </div>
-
-        <div class="sidebar-divider"></div>
-
-        <button class="btn btn-primary btn-full" id="btn-analyze" onclick="runAnalysis()">
-            🔬 <span id="txt-analyze">Analysieren</span>
-        </button>
-        <p style="font-size:9px;color:var(--text-muted);text-align:center;margin:4px 0 0;">
-            Kontextdaten (Grabung etc.) sind optional — können vor oder nach der Analyse eingetragen werden.
-        </p>
-
-        <button class="btn btn-secondary btn-full" onclick="clearAnalysis()">
-            🗑️ <span id="txt-clear">Leeren</span>
-        </button>
-
-        <div class="sidebar-divider"></div>
-
-        <div style="display:flex;gap:12px;">
-            <div class="metric-card" style="flex:1;">
-                <div class="metric-value" id="db-fragments-count">0</div>
-                <div class="metric-label" id="lbl-db-frags">Fragmente</div>
+            <div class="nav-group">
+                <div class="nav-group-label tab-label" data-key="nav_collection">Sammlung</div>
+                <button class="tab-btn" data-tab="database" onclick="switchTab('database')"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg><span class="tab-label" data-key="tab_database">Datenbank</span><span class="nav-count" id="db-fragments-count" title="Fragmente in deiner Sammlung">0</span></button>
+                <button class="tab-btn" data-tab="clouddb" onclick="switchTab('clouddb')"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span class="tab-label" data-key="tab_clouddb">Cloud-DB</span></button>
+                <button class="tab-btn" data-tab="labels" onclick="switchTab('labels')"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span class="tab-label" data-key="tab_labels">Etiketten</span></button>
+                <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg><span class="tab-label" data-key="tab_inventory">Inventarliste</span></button>
             </div>
-            <div class="metric-card" style="flex:1;">
-                <div class="metric-value" id="db-groups-count">0</div>
-                <div class="metric-label" id="lbl-db-groups">Gruppen</div>
+            <div class="nav-group">
+                <div class="nav-group-label tab-label" data-key="nav_info">Info</div>
+                <button class="tab-btn" data-tab="help" onclick="switchTab('help')"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg><span class="tab-label" data-key="tab_help">Hilfe</span></button>
+                <button class="tab-btn" data-tab="about" onclick="switchTab('about')"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span class="tab-label" data-key="tab_about">Über / Technik</span></button>
+                <button class="tab-btn" data-tab="changelog" onclick="switchTab('changelog')"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="tab-label" data-key="tab_changelog">Changelog</span></button>
+                <button class="tab-btn" data-tab="privacy" onclick="switchTab('privacy')"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="tab-label" data-key="tab_privacy">Datenschutz</span></button>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="py-status-bar loading" id="py-status-bar">
+                <div class="py-status-dot"></div>
+                <span id="py-status-text">Python-Engine lädt...</span>
+                <button class="py-retry-btn" id="py-retry-btn" style="display:none;" onclick="retryPyLoad()">Erneut laden</button>
+            </div>
+            <div id="offline-indicator" class="offline-pill" style="display:none;">Offline – die Analyse läuft trotzdem lokal</div>
+            <div class="sidebar-controls">
+                <div class="lang-toggle" role="group" aria-label="Sprache">
+                    <button class="lang-btn active" id="app-lang-de" onclick="setLanguage('de')">DE</button>
+                    <button class="lang-btn" id="app-lang-en" onclick="setLanguage('en')">EN</button>
+                </div>
+                <span class="sidebar-version">ShardMind <span class="app-version-display">v2.8</span></span>
             </div>
         </div>
     </aside>
-
-    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">☰</button>
+    <div class="sidebar-scrim" onclick="toggleMobileSidebar(false)"></div>
 
     <!-- Main Content -->
     <div class="main-content">
+        <header class="mobile-bar">
+            <button class="icon-btn" onclick="toggleMobileSidebar(true)" aria-label="Menü öffnen"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <svg class="brand-mark" aria-hidden="true"><use href="#i-sherd"/></svg>
+            <span class="brand-name">ShardMind</span>
+        </header>
+
         <!-- Metrics Row -->
         <div class="metrics-row" id="metrics-row" style="display:none;">
             <div class="metric-card">
                 <div class="metric-value" id="metric-fragments">0</div>
-                <div class="metric-label">🏺 <span id="ml-frags">Fragmente</span></div>
+                <div class="metric-label"><span id="ml-frags">Fragmente</span></div>
             </div>
             <div class="metric-card">
                 <div class="metric-value" id="metric-groups">0</div>
-                <div class="metric-label">📦 <span id="ml-groups">Gruppen</span></div>
+                <div class="metric-label"><span id="ml-groups">Gruppen</span></div>
             </div>
             <div class="metric-card">
                 <div class="metric-value" id="metric-project">—</div>
-                <div class="metric-label">🗺️ Projekt</div>
+                <div class="metric-label">Projekt</div>
             </div>
             <div class="metric-card">
                 <div class="metric-value" id="metric-time">—</div>
-                <div class="metric-label">⏱️ <span id="ml-time">Sekunden/Fragment</span></div>
+                <div class="metric-label"><span id="ml-time">Sekunden pro Fragment</span></div>
             </div>
         </div>
 
@@ -317,248 +294,210 @@
             <div class="progress-bar"><div class="progress-bar-inner" id="progress-bar-inner"></div></div>
         </div>
 
-        <!-- Tab Navigation -->
-        <nav class="tab-nav">
-            <button class="tab-btn active" onclick="switchTab('start')">🏠 <span class="tab-label" data-key="tab_start">Start</span></button>
-            <button class="tab-btn" onclick="switchTab('gallery')">🏺 <span class="tab-label" data-key="tab_gallery">Galerie</span></button>
-            <button class="tab-btn" onclick="switchTab('context')">📋 <span class="tab-label" data-key="tab_context">Fundkontext</span></button>
-            <button class="tab-btn" onclick="switchTab('groups')">📦 <span class="tab-label" data-key="tab_groups">Gruppen</span></button>
-            <button class="tab-btn" onclick="switchTab('reconstruction')">🧩 <span class="tab-label" data-key="tab_reconstruction">Rekonstruktion</span></button>
-            <button class="tab-btn" onclick="switchTab('profile')">✏️ <span class="tab-label" data-key="tab_profile">Profilschnitt</span></button>
-            <button class="tab-btn" onclick="switchTab('decoration')">🎨 <span class="tab-label" data-key="tab_decoration">Verzierung</span></button>
-            <button class="tab-btn" onclick="switchTab('culture')">🏛️ <span class="tab-label" data-key="tab_culture">Kulturstufe</span></button>
-            <button class="tab-btn" onclick="switchTab('database')">💾 <span class="tab-label" data-key="tab_database">Datenbank</span></button>
-            <button class="tab-btn" onclick="switchTab('clouddb')">☁️ <span class="tab-label" data-key="tab_clouddb">Cloud-DB</span></button>
-            <button class="tab-btn" onclick="switchTab('labels')">🏷️ <span class="tab-label" data-key="tab_labels">Etiketten</span></button>
-            <button class="tab-btn" onclick="switchTab('inventory')">📋 <span class="tab-label" data-key="tab_inventory">Inventarliste</span></button>
-            <button class="tab-btn" onclick="switchTab('changelog')">📋 <span class="tab-label" data-key="tab_changelog">Changelog</span></button>
-            <button class="tab-btn" onclick="switchTab('privacy')">🔒 <span class="tab-label" data-key="tab_privacy">Datenschutz</span></button>
-            <button class="tab-btn" onclick="switchTab('about')">ℹ️ <span class="tab-label" data-key="tab_about">Über / Technik</span></button>
-            <button class="tab-btn" onclick="switchTab('help')">❓ <span class="tab-label" data-key="tab_help">Hilfe</span></button>
-        </nav>
-
         <!-- TAB: Start -->
         <div class="tab-content active" id="tab-start">
-            <h2 class="section-header">🏺 ShardMind</h2>
-            <p class="section-sub" id="start-tagline">Analysiere und rekonstruiere archäologische Fundobjekte — Keramik, Glas, Stein, Metall und mehr</p>
-            
-            <div style="display:flex;gap:8px;margin-bottom:16px;">
-                <button class="btn btn-secondary" onclick="copyShareLink()" style="font-size:11px;padding:5px 12px;">🔗 Link teilen</button>
-                <button class="btn btn-secondary" onclick="switchTab('about');document.querySelector('[onclick*=about]').classList.add('active')" style="font-size:11px;padding:5px 12px;">ℹ️ Über / Technik</button>
-            </div>
-
-            <!-- ===== GUIDED MODE (WIZARD) ===== -->
-            <div id="wizard-section" style="background:linear-gradient(135deg, rgba(99,102,241,0.06), rgba(99,102,241,0.01));border:1px solid var(--accent);border-radius:var(--radius-lg);padding:20px;margin-bottom:24px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-                    <h3 style="font-size:17px;color:var(--accent);margin:0;">🧭 Geführte Analyse</h3>
-                    <span style="font-size:11px;color:var(--text-muted);" id="wizard-step-indicator">Schritt 1 / 5</span>
+            <header class="page-head">
+                <div>
+                    <h2 class="section-header" id="start-title">Fotos analysieren</h2>
+                    <p class="section-sub" id="start-tagline">Lade ein Foto deiner Funde hoch. ShardMind erkennt jedes Fragment, beschreibt es und schlägt Gruppen vor.</p>
                 </div>
-
-                <!-- Progress bar -->
-                <div style="display:flex;gap:4px;margin-bottom:20px;">
-                    <div class="wizard-progress-dot active" id="wiz-dot-1" onclick="wizardGoTo(1)"></div>
-                    <div class="wizard-progress-dot" id="wiz-dot-2" onclick="wizardGoTo(2)"></div>
-                    <div class="wizard-progress-dot" id="wiz-dot-3" onclick="wizardGoTo(3)"></div>
-                    <div class="wizard-progress-dot" id="wiz-dot-4" onclick="wizardGoTo(4)"></div>
-                    <div class="wizard-progress-dot" id="wiz-dot-5" onclick="wizardGoTo(5)"></div>
+                <div class="page-actions">
+                    <button class="btn btn-ghost btn-sm" onclick="copyShareLink()"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span id="txt-share-link">Link teilen</span></button>
                 </div>
+            </header>
 
-                <!-- Step 1: Upload -->
+            <div class="start-layout">
+                <section class="panel analysis-panel" aria-labelledby="sidebar-upload-title">
+                    <h3 class="panel-title" id="sidebar-upload-title">Fotos hochladen</h3>
+                    <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                        <svg class="icon icon-xl" aria-hidden="true"><use href="#i-upload-cloud"/></svg>
+                        <div class="label" id="upload-label">JPG, PNG — Scherben auf hellem Hintergrund</div>
+                        <div class="upload-sub" id="upload-sub">Datei hierher ziehen oder klicken</div>
+                        <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg">
+                    </div>
+                    <div class="upload-files-list" id="upload-files-list"></div>
+                    <p class="hint" id="lab-hint">Am besten funktionieren gereinigte, trockene Fragmente im Labor. Verschmutzte Geländeaufnahmen können die Erkennung stören.</p>
+
+                    <div class="field-grid">
+                        <div class="form-group">
+                            <label id="lbl-material-type" for="material-type-select">Material</label>
+                            <select id="material-type-select" onchange="setMaterialType(this.value)">
+                                <option value="keramik" selected>Keramik / Pottery</option>
+                                <option value="glas">Glas / Glass</option>
+                                <option value="stein">Stein / Lithik</option>
+                                <option value="metall">Metall / Metal</option>
+                                <option value="knochen">Knochen / Bone</option>
+                                <option value="holz">Holz / Wood</option>
+                                <option value="sonstiges">Sonstiges / Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label id="lbl-detection-mode" for="select-mode">Erkennungsmodus</label>
+                            <select id="select-mode">
+                                <option value="porcelain">Porzellan/Keramik (Labor)</option>
+                                <option value="auto">Automatisch</option>
+                                <option value="light_bg">Heller Hintergrund</option>
+                                <option value="dark_bg">Dunkler Hintergrund</option>
+                                <option value="high_contrast">Hoher Kontrast</option>
+                                <option value="aerial">Luftbild / Drohne</option>
+                                <option value="field_survey">Feldbegehung / Survey</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label id="lbl-project" for="input-project">Projekt/Grabung</label>
+                            <input type="text" id="input-project" value="Project_2025">
+                        </div>
+                    </div>
+                    <div id="mode-hint" class="hint"></div>
+
+                    <details class="advanced">
+                        <summary><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span id="txt-advanced">Erweiterte Einstellungen</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+                        <div class="advanced-body">
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <label id="lbl-min-size" for="slider-min-size">Min. Fragmentgröße</label>
+                                    <span id="val-min-size">150</span>
+                                </div>
+                                <input type="range" id="slider-min-size" min="50" max="1000" value="150"
+                                       oninput="document.getElementById('val-min-size').textContent=this.value">
+                            </div>
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <label id="lbl-cluster-sens" for="slider-cluster-sens">Gruppierungsstärke</label>
+                                    <span id="val-cluster-sens">40</span>
+                                </div>
+                                <input type="range" id="slider-cluster-sens" min="10" max="80" value="40"
+                                       oninput="document.getElementById('val-cluster-sens').textContent=this.value">
+                            </div>
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <label id="lbl-separation" for="slider-separation">Trennungs-Empfindlichkeit</label>
+                                    <span id="val-separation">0.5</span>
+                                </div>
+                                <input type="range" id="slider-separation" min="0" max="10" value="5"
+                                       oninput="document.getElementById('val-separation').textContent=(this.value/10).toFixed(1)">
+                            </div>
+                        </div>
+                    </details>
+
+                    <div class="analysis-actions">
+                        <button class="btn btn-primary btn-lg" id="btn-analyze" onclick="runAnalysis()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-scan-search"/></svg><span id="txt-analyze">Analysieren</span>
+                        </button>
+                        <button class="btn btn-ghost" onclick="clearAnalysis()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span id="txt-clear">Leeren</span>
+                        </button>
+                    </div>
+                    <p class="hint" id="context-optional-hint">Fundkontext wie Grabung oder Befund ist optional und lässt sich auch nach der Analyse ergänzen.</p>
+                </section>
+
+                <aside class="start-aside">
+                    <section class="panel" id="wizard-section" aria-labelledby="wizard-title">
+                        <div class="wizard-head">
+                            <h3 class="panel-title" id="wizard-title">Schritt für Schritt</h3>
+                            <span class="wizard-count" id="wizard-step-indicator">Schritt 1 / 5</span>
+                        </div>
+                        <div class="wizard-progress">
+                            <button class="wizard-progress-dot active" id="wiz-dot-1" onclick="wizardGoTo(1)" aria-label="Schritt 1"></button>
+                            <button class="wizard-progress-dot" id="wiz-dot-2" onclick="wizardGoTo(2)" aria-label="Schritt 2"></button>
+                            <button class="wizard-progress-dot" id="wiz-dot-3" onclick="wizardGoTo(3)" aria-label="Schritt 3"></button>
+                            <button class="wizard-progress-dot" id="wiz-dot-4" onclick="wizardGoTo(4)" aria-label="Schritt 4"></button>
+                            <button class="wizard-progress-dot" id="wiz-dot-5" onclick="wizardGoTo(5)" aria-label="Schritt 5"></button>
+                        </div>
                 <div class="wizard-step active" id="wiz-step-1">
-                    <div style="font-size:28px;text-align:center;margin-bottom:8px;">📷</div>
-                    <h4 style="font-size:15px;text-align:center;margin-bottom:8px;">Foto hochladen</h4>
-                    <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.5;margin-bottom:16px;">
-                        Fotografiere deine Scherben auf einem <strong>hellen, einfarbigen Hintergrund</strong>. 
-                        Stelle sicher, dass sie sich nicht berühren und gut beleuchtet sind.
-                    </p>
-                    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()" style="font-size:13px;padding:10px 20px;">
-                            📤 Foto auswählen
-                        </button>
-                        <button class="btn btn-secondary" onclick="downloadDemoImage('pottery')" style="font-size:12px;padding:8px 14px;">
-                            🎨 Demo-Bild nutzen
-                        </button>
-                    </div>
-                    <div style="margin-top:12px;text-align:center;">
-                        <button class="btn btn-primary" onclick="wizardNext()" style="font-size:12px;padding:8px 20px;">
-                            Weiter →
-                        </button>
-                    </div>
+                    <h4>Foto hochladen</h4>
+                    <p>Fotografiere deine Scherben auf einem <strong>hellen, einfarbigen Hintergrund</strong>, gut beleuchtet und ohne dass sie sich berühren.</p>
+                    <div class="wizard-actions"><button class="btn btn-secondary btn-sm" onclick="document.getElementById('file-input').click()">Foto auswählen</button><button class="btn btn-ghost btn-sm" onclick="downloadDemoImage('pottery')">Demo-Bild laden</button></div>
+                    <div class="wizard-nav"><button class="btn btn-secondary btn-sm" onclick="wizardNext()">Weiter</button></div>
                 </div>
-
-                <!-- Step 2: Analyze -->
                 <div class="wizard-step" id="wiz-step-2">
-                    <div style="font-size:28px;text-align:center;margin-bottom:8px;">🔬</div>
-                    <h4 style="font-size:15px;text-align:center;margin-bottom:8px;">Analyse starten</h4>
-                    <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.5;margin-bottom:16px;">
-                        Klicke auf <strong>Analysieren</strong> in der Seitenleiste (links / ☰). 
-                        Die KI erkennt automatisch Material, Farbe, Form und gruppiert ähnliche Fragmente.
-                        Das kann je nach Bildgröße 10–60 Sekunden dauern.
-                    </p>
-                    <div style="text-align:center;">
-                        <button class="btn btn-primary" onclick="runAnalysis()" style="font-size:13px;padding:10px 20px;">
-                            🔬 Jetzt analysieren
-                        </button>
-                    </div>
-                    <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;">
-                        <button class="btn btn-secondary" onclick="wizardPrev()" style="font-size:12px;padding:8px 14px;">← Zurück</button>
-                        <button class="btn btn-primary" onclick="wizardNext()" style="font-size:12px;padding:8px 14px;">Weiter →</button>
-                    </div>
+                    <h4>Analyse starten</h4>
+                    <p>Klicke auf <strong>Analysieren</strong>. ShardMind erkennt Material, Farbe und Form und gruppiert ähnliche Fragmente. Je nach Bildgröße dauert das 10 bis 60 Sekunden.</p>
+                    <div class="wizard-actions"><button class="btn btn-secondary btn-sm" onclick="runAnalysis()">Jetzt analysieren</button></div>
+                    <div class="wizard-nav"><button class="btn btn-ghost btn-sm" onclick="wizardPrev()">Zurück</button><button class="btn btn-secondary btn-sm" onclick="wizardNext()">Weiter</button></div>
                 </div>
-
-                <!-- Step 3: Review & Edit -->
                 <div class="wizard-step" id="wiz-step-3">
-                    <div style="font-size:28px;text-align:center;margin-bottom:8px;">✏️</div>
-                    <h4 style="font-size:15px;text-align:center;margin-bottom:8px;">Ergebnisse prüfen</h4>
-                    <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.5;margin-bottom:16px;">
-                        Im <strong>Galerie-Tab</strong> siehst du alle erkannten Fragmente. 
-                        Du kannst dort Gefäßbereich, Verzierung, Gewicht und mehr anpassen.
-                        Fragmente die du nicht brauchst kannst du mit 🗑️ entfernen.
-                    </p>
-                    <div style="text-align:center;">
-                        <button class="btn btn-primary" onclick="switchTab('gallery');wizardNext()" style="font-size:13px;padding:10px 20px;">
-                            🏺 Galerie öffnen
-                        </button>
-                    </div>
-                    <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;">
-                        <button class="btn btn-secondary" onclick="wizardPrev()" style="font-size:12px;padding:8px 14px;">← Zurück</button>
-                        <button class="btn btn-primary" onclick="wizardNext()" style="font-size:12px;padding:8px 14px;">Weiter →</button>
-                    </div>
+                    <h4>Ergebnisse prüfen</h4>
+                    <p>In der <strong>Galerie</strong> siehst du alle erkannten Fragmente. Dort kannst du Gefäßbereich, Verzierung, Gewicht und mehr anpassen oder Fragmente entfernen.</p>
+                    <div class="wizard-actions"><button class="btn btn-secondary btn-sm" onclick="switchTab('gallery');wizardNext()">Galerie öffnen</button></div>
+                    <div class="wizard-nav"><button class="btn btn-ghost btn-sm" onclick="wizardPrev()">Zurück</button><button class="btn btn-secondary btn-sm" onclick="wizardNext()">Weiter</button></div>
                 </div>
-
-                <!-- Step 4: Context -->
                 <div class="wizard-step" id="wiz-step-4">
-                    <div style="font-size:28px;text-align:center;margin-bottom:8px;">📋</div>
-                    <h4 style="font-size:15px;text-align:center;margin-bottom:8px;">Fundkontext eintragen</h4>
-                    <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.5;margin-bottom:16px;">
-                        Im <strong>Fundkontext-Tab</strong> trägst du Grabungsname, Fundstelle, 
-                        Befundnummer und Koordinaten ein. Das ist optional, macht deine Daten aber viel wertvoller.
-                    </p>
-                    <div style="text-align:center;">
-                        <button class="btn btn-primary" onclick="switchTab('context');wizardNext()" style="font-size:13px;padding:10px 20px;">
-                            📋 Kontext eintragen
-                        </button>
-                    </div>
-                    <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;">
-                        <button class="btn btn-secondary" onclick="wizardPrev()" style="font-size:12px;padding:8px 14px;">← Zurück</button>
-                        <button class="btn btn-primary" onclick="wizardNext()" style="font-size:12px;padding:8px 14px;">Weiter →</button>
-                    </div>
+                    <h4>Fundkontext eintragen</h4>
+                    <p>Unter <strong>Fundkontext</strong> trägst du Grabung, Fundstelle, Befundnummer und Koordinaten ein. Das ist optional, macht deine Daten aber viel wertvoller.</p>
+                    <div class="wizard-actions"><button class="btn btn-secondary btn-sm" onclick="switchTab('context');wizardNext()">Kontext eintragen</button></div>
+                    <div class="wizard-nav"><button class="btn btn-ghost btn-sm" onclick="wizardPrev()">Zurück</button><button class="btn btn-secondary btn-sm" onclick="wizardNext()">Weiter</button></div>
                 </div>
-
-                <!-- Step 5: Save & Share -->
                 <div class="wizard-step" id="wiz-step-5">
-                    <div style="font-size:28px;text-align:center;margin-bottom:8px;">💾</div>
-                    <h4 style="font-size:15px;text-align:center;margin-bottom:8px;">Speichern & Teilen</h4>
-                    <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.5;margin-bottom:16px;">
-                        Sichere deine Ergebnisse im <strong>Datenbank-Tab</strong> (lokal) oder veröffentliche sie 
-                        in der <strong>Cloud-DB</strong> damit andere Forschende sie finden können. 
-                        Du kannst auch CSV, JSON oder Etiketten exportieren.
-                    </p>
-                    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                        <button class="btn btn-primary" onclick="switchTab('database')" style="font-size:12px;padding:8px 16px;">
-                            💾 Datenbank
-                        </button>
-                        <button class="btn btn-primary" onclick="switchTab('clouddb')" style="font-size:12px;padding:8px 16px;">
-                            ☁️ Cloud-DB
-                        </button>
-                        <button class="btn btn-secondary" onclick="switchTab('labels')" style="font-size:12px;padding:8px 16px;">
-                            🏷️ Etiketten
-                        </button>
-                    </div>
-                    <div style="margin-top:16px;text-align:center;">
-                        <button class="btn btn-secondary" onclick="wizardPrev()" style="font-size:12px;padding:8px 14px;">← Zurück</button>
-                        <span style="font-size:12px;color:var(--success);font-weight:600;margin-left:12px;">✓ Fertig! Du kannst jetzt frei alle Tabs erkunden.</span>
-                    </div>
+                    <h4>Speichern und teilen</h4>
+                    <p>Sichere deine Ergebnisse in der <strong>Datenbank</strong> oder veröffentliche sie in der <strong>Cloud-DB</strong>, damit andere Forschende sie finden. Du kannst auch CSV, JSON oder Etiketten exportieren.</p>
+                    <div class="wizard-actions"><button class="btn btn-secondary btn-sm" onclick="switchTab('database')">Datenbank</button><button class="btn btn-secondary btn-sm" onclick="switchTab('clouddb')">Cloud-DB</button><button class="btn btn-ghost btn-sm" onclick="switchTab('labels')">Etiketten</button></div>
+                    <div class="wizard-nav"><button class="btn btn-ghost btn-sm" onclick="wizardPrev()">Zurück</button><span class="wizard-done">Fertig. Alle Bereiche stehen dir offen.</span></div>
                 </div>
+                    </section>
+
+                    <section class="panel">
+                        <h3 class="panel-title" id="search-title">Fragment suchen</h3>
+                        <div class="search-bar">
+                            <input type="text" id="search-input" placeholder="SM-XXXXXXXX" aria-label="Fragment-ID" onkeydown="if(event.key==='Enter')searchFragment()">
+                            <button class="btn btn-secondary" onclick="searchFragment()" aria-label="Suchen"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+                        </div>
+                        <div id="search-result"></div>
+                    </section>
+                </aside>
             </div>
 
-            <div style="margin-bottom:24px;">
-                <h3 style="font-size:18px;margin-bottom:12px;" id="search-title">🔍 Fragment suchen</h3>
-                <div class="search-bar">
-                    <input type="text" id="search-input" placeholder="SM-XXXXXXXX">
-                    <button class="btn btn-primary" onclick="searchFragment()">🔍</button>
-                </div>
-                <div id="search-result"></div>
-            </div>
-
-            <hr style="border-color:var(--border);margin:24px 0;">
-
-            <h3 style="font-size:18px;margin-bottom:16px;" id="demo-title">🎨 Demo</h3>
-            <p style="color:var(--text-secondary);margin-bottom:16px;font-size:14px;" id="demo-hint">
-                Herunterladen → Links hochladen → Analysieren
-            </p>
-
+            <section class="demo-section">
+                <h3 class="panel-title" id="demo-title">Demo-Bilder</h3>
+                <p class="section-sub" id="demo-hint">Bild herunterladen, oben hochladen und analysieren.</p>
             <div class="demo-grid">
                 <div class="demo-card">
-                    <h4>🏺 <span id="demo-pottery-title">Keramik</span></h4>
+                    <h4><span id="demo-pottery-title">Keramik</span></h4>
                     <canvas id="demo-canvas-pottery" width="400" height="400"></canvas>
                     <button class="btn btn-secondary btn-full" style="margin-top:12px;" onclick="downloadDemoImage('pottery')">
-                        📥 <span id="demo-dl-pottery">Download</span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="demo-dl-pottery">Download</span>
                     </button>
                 </div>
                 <div class="demo-card">
-                    <h4>🍽️ <span id="demo-plate-title">Teller</span></h4>
+                    <h4><span id="demo-plate-title">Teller</span></h4>
                     <canvas id="demo-canvas-plate" width="400" height="400"></canvas>
                     <button class="btn btn-secondary btn-full" style="margin-top:12px;" onclick="downloadDemoImage('plate')">
-                        📥 <span id="demo-dl-plate">Download</span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="demo-dl-plate">Download</span>
                     </button>
                 </div>
             </div>
             
-            <hr style="border-color:var(--border);margin:24px 0;">
-            
-            <div style="background:linear-gradient(135deg, rgba(99,102,241,0.08), rgba(99,102,241,0.02));border:1px solid var(--accent);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;">
-                <h3 style="font-size:16px;margin-bottom:8px;color:var(--accent);">🛩️ NEU: Luftbild- & Feldbegehungs-Modus</h3>
-                <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;">
-                    Erkennt Keramikscherben und Oberflächenfunde auf <strong>Drohnenaufnahmen</strong> und <strong>Feldbegehungsfotos</strong> — 
-                    durch Farbanomalien-Detektion gegen natürlichen Boden. Kein Laborsetting nötig.
-                </p>
-                <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;">
-                    <div style="flex:1;min-width:140px;padding:10px;background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);">
-                        <strong>🛩️ Luftbild</strong><br>
-                        <span style="color:var(--text-muted);">Drohnenfotos, Orthophotos, Luftbilder — erkennt Farbunterschiede zum Erdreich</span>
-                    </div>
-                    <div style="flex:1;min-width:140px;padding:10px;background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);">
-                        <strong>🥾 Feldbegehung</strong><br>
-                        <span style="color:var(--text-muted);">Survey-Fotos vom Boden — Farb- + Textururkennung für Scherben auf Erdreich</span>
-                    </div>
-                </div>
-                <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">
-                    Wähle den Modus in der Sidebar unter „Erkennungsmodus" → 🛩️ oder 🥾
-                </p>
-            </div>
+            </section>
         </div>
 
         <!-- TAB: Gallery -->
         <div class="tab-content" id="tab-gallery">
             <h2 class="section-header" id="gallery-header">Erkannte Fragmente</h2>
-            <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;" id="gallery-edit-hint">
-                ✏️ Alle automatischen Einträge sind nachträglich anpassbar — Name, Gefäßbereich, Dekor, Gewicht und Haptik direkt auf der Karte bearbeiten.
-            </p>
-            <!-- Gallery toolbar -->
-            <div id="gallery-toolbar" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <p class="section-sub" id="gallery-edit-hint">Alle automatisch erkannten Angaben lassen sich auf der Karte korrigieren.</p>
+            <div id="gallery-toolbar" class="toolbar" style="display:none;">
+                <label class="toolbar-check">
                     <input type="checkbox" id="gallery-select-all" onchange="toggleSelectAll(this.checked)">
                     <span id="gallery-select-label">Alle auswählen</span>
                 </label>
-                <span style="color:var(--border);">|</span>
-                <span style="font-size:11px;color:var(--text-muted);" id="gallery-selected-count">0 ausgewählt</span>
-                <div style="flex:1;"></div>
-                <button class="btn btn-sm" onclick="showGalleryExportMenu(this)" style="font-size:11px;padding:4px 12px;background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;">📥 Exportieren ▾</button>
-                <button class="btn btn-sm" onclick="publishGallerySelection()" style="font-size:11px;padding:4px 12px;background:var(--accent);color:white;border:none;border-radius:6px;">☁️ Ausgewählte veröffentlichen</button>
-                <button class="btn btn-sm" onclick="removeSelected()" style="font-size:11px;padding:4px 12px;background:transparent;color:#ef4444;border:1px solid #ef4444;border-radius:6px;">🗑️ Ausgewählte entfernen</button>
+                <span class="toolbar-count" id="gallery-selected-count">0 ausgewählt</span>
+                <div class="toolbar-spacer"></div>
+                <button class="btn btn-ghost btn-sm" onclick="toggleAllFragmentEdits()"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span id="gallery-expand-label">Alle aufklappen</span></button>
+                <button class="btn btn-secondary btn-sm" onclick="showGalleryExportMenu(this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Exportieren</button>
+                <button class="btn btn-secondary btn-sm" onclick="publishGallerySelection()"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>Auswahl veröffentlichen</button>
+                <button class="btn btn-ghost btn-sm btn-remove" onclick="removeSelected()"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Auswahl entfernen</button>
             </div>
             <div id="gallery-content">
                 <div class="empty-state" id="gallery-empty">
-                    <div class="icon">📷</div>
-                    <p id="gallery-empty-text">Bitte zuerst Fotos hochladen</p>
+                    <svg class="icon icon-xl" aria-hidden="true"><use href="#i-layout-grid"/></svg>
+                    <p id="gallery-empty-text">Noch keine Fragmente. Lade ein Foto hoch und starte die Analyse.</p>
+                    <button class="btn btn-secondary btn-sm" onclick="switchTab('start')">Fotos analysieren</button>
                 </div>
             </div>
         </div>
 
         <!-- TAB: Find Context / Fundkontext -->
         <div class="tab-content" id="tab-context">
-            <h2 class="section-header">📋 <span id="context-header-text">Fundkontext-Dokumentation</span></h2>
+            <h2 class="section-header"><span id="context-header-text">Fundkontext-Dokumentation</span></h2>
 
             <div class="feature-explanation" style="border-left:3px solid var(--warning);">
                 <p>
@@ -573,7 +512,7 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;">
                 <!-- Left column: Find context -->
                 <div class="card" style="padding:20px;">
-                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--accent);">🗺️ <span id="ctx-location-title">Fundort & Grabung</span></h3>
+                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--accent);"><span id="ctx-location-title">Fundort & Grabung</span></h3>
                     
                     <div class="form-row" style="margin-bottom:12px;">
                         <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;" id="ctx-lbl-site">Grabungsort / Fundstelle</label>
@@ -633,14 +572,14 @@
                 
                 <!-- Right column: Context details -->
                 <div class="card" style="padding:20px;">
-                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--accent);">🔍 <span id="ctx-details-title">Fundumstände</span></h3>
+                    <h3 style="font-size:16px;margin-bottom:16px;color:var(--accent);"><span id="ctx-details-title">Fundumstände</span></h3>
                     
                     <div class="form-row" style="margin-bottom:12px;">
                         <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;" id="ctx-lbl-closed">Geschlossener Fund?</label>
                         <div style="display:flex;gap:8px;">
-                            <button class="three-toggle" id="ctx-closed-yes" onclick="setContextClosed('yes',this)">✅ Ja (ungestört)</button>
-                            <button class="three-toggle" id="ctx-closed-no" onclick="setContextClosed('no',this)">❌ Nein (gestört)</button>
-                            <button class="three-toggle active" id="ctx-closed-unknown" onclick="setContextClosed('unknown',this)">❓ Unbekannt</button>
+                            <button class="three-toggle" id="ctx-closed-yes" onclick="setContextClosed('yes',this)">Ja (ungestört)</button>
+                            <button class="three-toggle" id="ctx-closed-no" onclick="setContextClosed('no',this)">Nein (gestört)</button>
+                            <button class="three-toggle active" id="ctx-closed-unknown" onclick="setContextClosed('unknown',this)">Unbekannt</button>
                         </div>
                         <p style="font-size:11px;color:var(--text-muted);margin-top:4px;" id="ctx-closed-hint">
                             Ein geschlossener Fund bedeutet gleichzeitig niedergelegte Objekte ohne spätere Störung. 
@@ -666,7 +605,7 @@
 
             <!-- Material Analysis Fields -->
             <div style="margin-top:24px;">
-                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);">🔬 <span id="ctx-material-title">Materialanalyse (manuell)</span></h3>
+                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);"><span id="ctx-material-title">Materialanalyse (manuell)</span></h3>
                 
                 <div class="feature-explanation">
                     <p>
@@ -760,7 +699,7 @@
             
             <!-- Thesaurus / Term Suggestions -->
             <div style="margin-top:24px;">
-                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);">📖 <span id="ctx-thesaurus-title">KI-gestützter Thesaurus</span></h3>
+                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);"><span id="ctx-thesaurus-title">KI-gestützter Thesaurus</span></h3>
                 <div class="feature-explanation">
                     <p>
                         <span id="ctx-thesaurus-explain">Merkmale und ihre Bezeichnungen unterscheiden sich je nach Region und Zeitstellung.
@@ -819,7 +758,7 @@
 
             <!-- Quellenangaben / Source Citations -->
             <div style="margin-top:24px;">
-                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);">📚 <span id="ctx-sources-title">Quellenangaben & Literatur</span></h3>
+                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);"><span id="ctx-sources-title">Quellenangaben & Literatur</span></h3>
                 <div class="feature-explanation">
                     <p>
                         <span id="ctx-sources-explain">Transparenz ist beim wissenschaftlichen Arbeiten entscheidend:
@@ -856,8 +795,8 @@
             </div>
 
             <div style="margin-top:20px;display:flex;gap:12px;">
-                <button class="btn btn-primary" onclick="saveContextToDB()">💾 Kontext speichern</button>
-                <button class="btn btn-secondary" onclick="exportContextPDF()">📄 Als PDF exportieren</button>
+                <button class="btn btn-primary" onclick="saveContextToDB()">Kontext speichern</button>
+                <button class="btn btn-secondary" onclick="exportContextPDF()">Als PDF exportieren</button>
             </div>
         </div>
 
@@ -887,7 +826,7 @@
 
         <!-- TAB: Reconstruction -->
         <div class="tab-content" id="tab-reconstruction">
-            <h2 class="section-header" id="recon-header">🧩 Rekonstruktion</h2>
+            <h2 class="section-header" id="recon-header">Rekonstruktion</h2>
             
             <div class="feature-explanation" style="border-left:3px solid var(--warning);">
                 <p>
@@ -901,8 +840,8 @@
             </div>
             
             <div class="recon-mode-toggle">
-                <button class="recon-mode-btn active" onclick="setReconMode('2d', this)">📐 2D-Ansicht</button>
-                <button class="recon-mode-btn" onclick="setReconMode('3d', this)">🔮 3D-Modell</button>
+                <button class="recon-mode-btn active" onclick="setReconMode('2d', this)">2D-Ansicht</button>
+                <button class="recon-mode-btn" onclick="setReconMode('3d', this)">3D-Modell</button>
             </div>
 
             <!-- 2D Reconstruction (existing) -->
@@ -981,7 +920,7 @@
                     </div>
 
                     <button class="btn btn-primary btn-full" style="margin-top:16px;" onclick="run3DReconstruction()">
-                        🔮 3D-Rekonstruktion starten
+                        3D-Rekonstruktion starten
                     </button>
 
                     <!-- 3D Viewport -->
@@ -1019,8 +958,8 @@
                     </div>
 
                     <div style="display:none;gap:8px;margin-top:16px;flex-wrap:wrap;" id="three-export-btns">
-                        <button class="btn btn-secondary" onclick="export3DScreenshot()">📸 Screenshot</button>
-                        <button class="btn btn-secondary" onclick="reset3DCamera()">🎯 Kamera zurücksetzen</button>
+                        <button class="btn btn-secondary" onclick="export3DScreenshot()">Screenshot</button>
+                        <button class="btn btn-secondary" onclick="reset3DCamera()">Kamera zurücksetzen</button>
                     </div>
                 </div>
             </div>
@@ -1028,7 +967,7 @@
 
         <!-- TAB: Profile / Profilschnitt -->
         <div class="tab-content" id="tab-profile">
-            <h2 class="section-header">✏️ <span id="profile-header-text">Profilschnitt-Zeichnung</span></h2>
+            <h2 class="section-header"><span id="profile-header-text">Profilschnitt-Zeichnung</span></h2>
 
             <div class="feature-explanation">
                 <p>
@@ -1046,10 +985,10 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
                         <h4 style="font-size:14px;color:var(--text-secondary);">Querschnitt zeichnen</h4>
                         <div style="display:flex;gap:6px;">
-                            <button class="three-toggle active" id="profile-tool-pen" onclick="setProfileTool('pen',this)">✏️ Stift</button>
-                            <button class="three-toggle" id="profile-tool-line" onclick="setProfileTool('line',this)">📏 Linie</button>
+                            <button class="three-toggle active" id="profile-tool-pen" onclick="setProfileTool('pen',this)">Stift</button>
+                            <button class="three-toggle" id="profile-tool-line" onclick="setProfileTool('line',this)">Linie</button>
                             <button class="three-toggle" id="profile-tool-curve" onclick="setProfileTool('curve',this)">〰️ Kurve</button>
-                            <button class="three-toggle" id="profile-tool-eraser" onclick="setProfileTool('eraser',this)">🧹 Radieren</button>
+                            <button class="three-toggle" id="profile-tool-eraser" onclick="setProfileTool('eraser',this)">Radieren</button>
                         </div>
                     </div>
                     
@@ -1063,10 +1002,10 @@
                         <input type="range" id="profile-brush" min="1" max="8" value="2" style="width:80px;" title="Strichstärke" oninput="profileBrushSize=parseInt(this.value)">
                         <span style="font-size:11px;color:var(--text-muted);">Stärke</span>
                         <div style="margin-left:auto;display:flex;gap:6px;">
-                            <button class="btn btn-sm btn-secondary" onclick="undoProfile()">↩ Undo</button>
-                            <button class="btn btn-sm btn-secondary" onclick="clearProfile()">🗑️ Leeren</button>
-                            <button class="btn btn-sm btn-secondary" onclick="toggleProfileGrid()">📐 Raster</button>
-                            <button class="btn btn-sm btn-secondary" onclick="toggleProfileSymmetry()">↔️ Symmetrie</button>
+                            <button class="btn btn-sm btn-secondary" onclick="undoProfile()">Undo</button>
+                            <button class="btn btn-sm btn-secondary" onclick="clearProfile()">Leeren</button>
+                            <button class="btn btn-sm btn-secondary" onclick="toggleProfileGrid()">Raster</button>
+                            <button class="btn btn-sm btn-secondary" onclick="toggleProfileSymmetry()">Symmetrie</button>
                         </div>
                     </div>
                 </div>
@@ -1075,7 +1014,7 @@
                 <div style="display:flex;flex-direction:column;gap:16px;">
                     <!-- Profile image upload -->
                     <div class="card" style="padding:16px;">
-                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">📷 Profilbild laden</h4>
+                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">Profilbild laden</h4>
                         <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">
                             Händische Zeichnung, Scan oder Laserscanner-Bild als Vorlage auf die Zeichenfläche laden.
                         </p>
@@ -1089,10 +1028,10 @@
                                    oninput="updateProfileOverlayOpacity(this.value)">
                             <span id="profile-overlay-opacity-val" style="font-size:10px;color:var(--text-muted);min-width:28px;">40%</span>
                         </div>
-                        <button class="btn btn-sm btn-secondary" onclick="removeProfileOverlay()" style="margin-top:6px;font-size:11px;width:100%;">🗑️ Vorlage entfernen</button>
+                        <button class="btn btn-sm btn-secondary" onclick="removeProfileOverlay()" style="margin-top:6px;font-size:11px;width:100%;">Vorlage entfernen</button>
                     </div>
                     <div class="card" style="padding:16px;">
-                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">📐 Maßstab</h4>
+                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">Maßstab</h4>
                         <div style="margin-bottom:8px;">
                             <label style="font-size:12px;color:var(--text-muted);">Maßstab</label>
                             <select id="profile-scale" style="width:100%;padding:6px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);"
@@ -1118,7 +1057,7 @@
                     </div>
                     
                     <div class="card" style="padding:16px;">
-                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">🏺 Referenz-Fragment</h4>
+                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">Referenz-Fragment</h4>
                         <select id="profile-fragment-select" style="width:100%;padding:6px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);margin-bottom:8px;"
                                 onchange="loadProfileReference()">
                             <option value="">— Fragment wählen —</option>
@@ -1129,9 +1068,9 @@
                     </div>
                     
                     <div class="card" style="padding:16px;">
-                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">💾 Export</h4>
-                        <button class="btn btn-primary btn-full" onclick="downloadProfile('png')" style="margin-bottom:8px;">📥 PNG herunterladen</button>
-                        <button class="btn btn-secondary btn-full" onclick="downloadProfile('svg')">📥 SVG herunterladen</button>
+                        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">Export</h4>
+                        <button class="btn btn-primary btn-full" onclick="downloadProfile('png')" style="margin-bottom:8px;">PNG herunterladen</button>
+                        <button class="btn btn-secondary btn-full" onclick="downloadProfile('svg')">SVG herunterladen</button>
                     </div>
                 </div>
             </div>
@@ -1139,7 +1078,7 @@
 
         <!-- TAB: Decoration / Verzierung -->
         <div class="tab-content" id="tab-decoration">
-            <h2 class="section-header">🎨 <span id="deco-header-text">Verzierungsanalyse</span></h2>
+            <h2 class="section-header"><span id="deco-header-text">Verzierungsanalyse</span></h2>
 
             <div class="feature-explanation">
                 <p>
@@ -1198,24 +1137,24 @@
                     </div>
 
                     <button class="btn btn-primary btn-full" onclick="runDecoExtraction()" id="btn-extract-deco">
-                        🎨 <span id="txt-extract-deco">Strichzeichnung extrahieren</span>
+                        <span id="txt-extract-deco">Strichzeichnung extrahieren</span>
                     </button>
 
                     <div id="deco-result" style="display:none;margin-top:20px;">
                         <div class="deco-viewer">
                             <div class="deco-panel">
-                                <h4 id="deco-original-title">📸 Original</h4>
+                                <h4 id="deco-original-title">Original</h4>
                                 <canvas id="deco-canvas-original" width="400" height="400"></canvas>
                             </div>
                             <div class="deco-panel line-drawing">
-                                <h4 id="deco-line-title">✏️ Strichzeichnung (maßstäblich)</h4>
+                                <h4 id="deco-line-title">Strichzeichnung (maßstäblich)</h4>
                                 <div class="deco-draw-container" id="deco-draw-container">
                                     <canvas id="deco-canvas-lineart" width="400" height="400"></canvas>
                                     <canvas id="deco-canvas-draw" class="draw-layer" width="400" height="400"></canvas>
                                 </div>
                                 <div class="deco-draw-toolbar">
-                                    <button class="draw-tool-btn active" onclick="setDrawTool('pen',this)" title="Zeichnen">✏️ Stift</button>
-                                    <button class="draw-tool-btn" onclick="setDrawTool('eraser',this)" title="Radieren">🧹 Radierer</button>
+                                    <button class="draw-tool-btn active" onclick="setDrawTool('pen',this)" title="Zeichnen">Stift</button>
+                                    <button class="draw-tool-btn" onclick="setDrawTool('eraser',this)" title="Radieren">Radierer</button>
                                     <input type="range" min="1" max="12" value="2" style="width:60px;"
                                            id="draw-brush-size" title="Pinselgröße"
                                            oninput="drawBrushSize=parseInt(this.value)">
@@ -1223,8 +1162,8 @@
                                     <div class="draw-color-swatch" style="background:#c00" onclick="setDrawColor('#c00',this)"></div>
                                     <div class="draw-color-swatch" style="background:#0066cc" onclick="setDrawColor('#0066cc',this)"></div>
                                     <div class="draw-color-swatch" style="background:#2a7" onclick="setDrawColor('#2a7',this)"></div>
-                                    <button class="draw-tool-btn" onclick="clearDrawing()" title="Zeichnung löschen">🗑️</button>
-                                    <button class="draw-tool-btn" onclick="mergeDrawingAndDownload()" title="Zusammenführen & Download">💾</button>
+                                    <button class="draw-tool-btn" onclick="clearDrawing()" title="Zeichnung löschen" aria-label="Zeichnung löschen"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                                    <button class="draw-tool-btn" onclick="mergeDrawingAndDownload()" title="Zusammenführen & Download" aria-label="Zusammenführen und herunterladen"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
                                 </div>
                                 <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
                                     <span class="scale-badge" id="deco-scale-info">1:1</span>
@@ -1258,13 +1197,13 @@
 
                         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
                             <button class="btn btn-secondary" onclick="downloadDecoImage('lineart')">
-                                📥 <span id="txt-dl-lineart">Strichzeichnung (PNG)</span>
+                                <span id="txt-dl-lineart">Strichzeichnung (PNG)</span>
                             </button>
                             <button class="btn btn-secondary" onclick="downloadDecoImage('overlay')">
-                                📥 <span id="txt-dl-overlay">Überlagerung (PNG)</span>
+                                <span id="txt-dl-overlay">Überlagerung (PNG)</span>
                             </button>
                             <button class="btn btn-secondary" onclick="downloadDecoSVG()">
-                                📥 <span id="txt-dl-svg">Vektorgrafik (SVG)</span>
+                                <span id="txt-dl-svg">Vektorgrafik (SVG)</span>
                             </button>
                         </div>
                     </div>
@@ -1274,7 +1213,7 @@
 
         <!-- TAB: Culture Period / Kulturstufe -->
         <div class="tab-content" id="tab-culture">
-            <h2 class="section-header">🏛️ <span id="culture-header-text">Kulturstufen — Orientierungshilfe</span></h2>
+            <h2 class="section-header"><span id="culture-header-text">Kulturstufen — Orientierungshilfe</span></h2>
 
             <div class="feature-explanation" style="border-left:3px solid var(--warning);">
                 <p>
@@ -1349,7 +1288,7 @@
             </div>
 
             <button class="btn btn-primary" onclick="runCultureClassification()" id="btn-classify-culture" style="margin-bottom:20px;">
-                🏛️ <span id="txt-classify">Kulturstufen analysieren</span>
+                <span id="txt-classify">Kulturstufen analysieren</span>
             </button>
 
             <div id="culture-results"></div>
@@ -1362,7 +1301,7 @@
             <hr style="border-color:var(--border);margin:24px 0;">
 
             <div id="culture-knowledge-base">
-                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);" id="culture-kb-title">📚 Keramik-Wissensbasis</h3>
+                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);" id="culture-kb-title">Keramik-Wissensbasis</h3>
                 <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;" id="culture-kb-desc">
                     Merkmale verschiedener Kulturstufen, die für die Klassifikation herangezogen werden:
                 </p>
@@ -1400,19 +1339,19 @@
             <!-- Export & Share options -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                 <button class="btn btn-secondary" onclick="generateInventoryList('db')" style="font-size:12px;padding:6px 12px;">
-                    📋 Inventarliste
+                    Inventarliste
                 </button>
                 <button class="btn btn-secondary" onclick="exportDatabaseExcel('db')" style="font-size:12px;padding:6px 12px;">
-                    📗 Excel Export
+                    Excel Export
                 </button>
                 <button class="btn btn-secondary" onclick="exportDatabaseCSV('db')" style="font-size:12px;padding:6px 12px;">
-                    📊 CSV Export
+                    CSV Export
                 </button>
                 <button class="btn btn-secondary" onclick="exportDatabaseJSON('db')" style="font-size:12px;padding:6px 12px;">
                     { } JSON Export
                 </button>
                 <button class="btn btn-primary" onclick="exportSharePackage()" style="font-size:12px;padding:6px 12px;">
-                    ☁️ Fundpaket teilen
+                    Fundpaket teilen
                 </button>
                 <label class="btn btn-secondary" style="font-size:12px;padding:6px 12px;cursor:pointer;">
                     📥 Fundpaket importieren
@@ -1433,12 +1372,12 @@
             
             <!-- Sharing / Access Rights -->
             <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;">
-                <h4 style="font-size:14px;margin-bottom:12px;color:var(--accent);">🔗 Sammlung teilen</h4>
+                <h4 style="font-size:14px;margin-bottom:12px;color:var(--accent);">Sammlung teilen</h4>
                 <div style="display:flex;gap:8px;margin-bottom:12px;">
                     <input type="text" id="share-username-input" placeholder="Benutzername eingeben..." 
                            style="flex:1;padding:8px 12px;font-size:12px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);">
                     <button class="btn btn-primary" onclick="shareCollectionWith(document.getElementById('share-username-input').value.trim())" style="font-size:12px;padding:6px 14px;">
-                        🔗 Teilen
+                        Teilen
                     </button>
                 </div>
                 <p style="font-size:10px;color:var(--text-muted);margin-bottom:12px;">
@@ -1477,14 +1416,14 @@
             <!-- Similarity comparison section -->
             <div class="sim-section" id="sim-section" style="display:none;">
                 <hr style="border-color:var(--border);margin:24px 0;">
-                <h3 style="font-size:18px;margin-bottom:8px;color:var(--accent);">🔍 <span id="sim-header-text">Ähnlichkeitsvergleich</span></h3>
+                <h3 style="font-size:18px;margin-bottom:8px;color:var(--accent);"><span id="sim-header-text">Ähnlichkeitsvergleich</span></h3>
                 <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;" id="sim-explain">
                     Vergleicht die aktuell analysierten Fragmente mit gespeicherten Fragmenten in der Datenbank. 
                     Die Ähnlichkeit basiert auf Material, Farbe, Fläche, Krümmung, Rundheit und Kompaktheit — 
                     <em>nicht</em> auf exakter Kantenpassung. „Sehr ähnlich" bedeutet: vergleichbare Machart, nicht identisches Objekt.
                 </p>
                 <button class="btn btn-primary" onclick="runSimilarityComparison()" id="btn-run-similarity" style="margin-bottom:20px;">
-                    🔍 <span id="txt-compare">Mit Datenbank vergleichen</span>
+                    <span id="txt-compare">Mit Datenbank vergleichen</span>
                 </button>
                 <div id="sim-results"></div>
             </div>
@@ -1492,7 +1431,7 @@
             <!-- Re-identification section -->
             <div class="sim-section" id="reid-section" style="display:none;">
                 <hr style="border-color:var(--border);margin:24px 0;">
-                <h3 style="font-size:18px;margin-bottom:8px;color:var(--accent);">🔁 Wiedererkennung</h3>
+                <h3 style="font-size:18px;margin-bottom:8px;color:var(--accent);">Wiedererkennung</h3>
                 <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">
                     Prüft, ob aktuell analysierte Fragmente bereits in der Datenbank vorhanden sind — 
                     basierend auf einem <strong>visuellen Fingerabdruck</strong> (Perceptual Hash + Farbsignatur). 
@@ -1500,7 +1439,7 @@
                     ohne dass die Beschriftung gelesen werden muss.
                 </p>
                 <button class="btn btn-primary" onclick="runReIdentification()" style="margin-bottom:20px;">
-                    🔁 Wiedererkennung starten
+                    Wiedererkennung starten
                 </button>
                 <div id="reid-results"></div>
             </div>
@@ -1508,7 +1447,7 @@
 
         <!-- TAB: Cloud Database -->
         <div class="tab-content" id="tab-clouddb">
-            <h2 class="section-header">☁️ <span id="clouddb-header-text">Gemeinsame Funddatenbank</span></h2>
+            <h2 class="section-header"><span id="clouddb-header-text">Gemeinsame Funddatenbank</span></h2>
             
             <div class="feature-explanation" style="margin-bottom:16px;">
                 <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
@@ -1544,13 +1483,13 @@
             <!-- Publish buttons -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                 <button class="btn btn-primary" onclick="publishAllToCloud()" style="font-size:12px;padding:6px 14px;">
-                    ☁️ Alle veröffentlichen
+                    Alle veröffentlichen
                 </button>
                 <button class="btn btn-secondary" onclick="publishDBToCloud()" style="font-size:12px;padding:6px 14px;">
-                    💾→☁️ Gespeicherte DB veröffentlichen
+                    Gespeicherte DB veröffentlichen
                 </button>
                 <button class="btn btn-secondary" onclick="toggleSelectPublish()" style="font-size:12px;padding:6px 14px;" id="btn-select-publish">
-                    ☑️ Auswählen...
+                    Auswählen...
                 </button>
             </div>
             
@@ -1566,7 +1505,7 @@
                 <div id="select-publish-list" style="max-height:300px;overflow-y:auto;"></div>
                 <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
                     <button class="btn btn-primary" onclick="publishSelected()" style="font-size:12px;padding:6px 14px;">
-                        ☁️ Ausgewählte veröffentlichen
+                        Ausgewählte veröffentlichen
                     </button>
                     <span id="select-publish-count" style="font-size:11px;color:var(--text-muted);">0 ausgewählt</span>
                 </div>
@@ -1575,7 +1514,7 @@
             <!-- Import/Export -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
                 <button class="btn btn-secondary" onclick="exportCloudJSON()" style="font-size:11px;padding:5px 10px;">
-                    📤 Cloud-DB exportieren (JSON)
+                    Cloud-DB exportieren (JSON)
                 </button>
                 <label class="btn btn-secondary" style="font-size:11px;padding:5px 10px;cursor:pointer;">
                     📥 Cloud-DB importieren
@@ -1588,7 +1527,7 @@
 
             <!-- Bulk import of published ceramics -->
             <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;">
-                <h4 style="font-size:14px;margin-bottom:8px;color:var(--accent);">📚 Publizierte Keramik importieren (Massenimport)</h4>
+                <h4 style="font-size:14px;margin-bottom:8px;color:var(--accent);">Publizierte Keramik importieren (Massenimport)</h4>
                 <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">
                     Große Mengen bereits publizierter Keramik als Datenbasis einpflegen. Bilder aus PDFs oder Ordnern laden —
                     ShardMind extrahiert automatisch Merkmale, Formen und ordnet zeitlich/kulturell zu.
@@ -1628,10 +1567,10 @@
                        oninput="renderCloudDB()"
                        style="flex:1;min-width:200px;padding:8px 12px;font-size:13px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);">
                 <button class="btn btn-secondary" onclick="generateInventoryList('cloud')" style="font-size:12px;padding:6px 12px;white-space:nowrap;">
-                    📋 Inventarliste
+                    Inventarliste
                 </button>
                 <button class="btn btn-secondary" onclick="exportDatabaseExcel('cloud')" style="font-size:12px;padding:6px 12px;white-space:nowrap;">
-                    📗 Excel
+                    Excel
                 </button>
             </div>
             
@@ -1641,7 +1580,7 @@
             </div>
             
             <div style="margin-top:24px;padding:16px;background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);">
-                <h4 style="font-size:14px;color:var(--accent);margin-bottom:8px;">☁️ Cloud-Backend: Supabase</h4>
+                <h4 style="font-size:14px;color:var(--accent);margin-bottom:8px;">Cloud-Backend: Supabase</h4>
                 <p style="font-size:12px;color:var(--text-muted);line-height:1.6;">
                     Funde werden in einer echten Cloud-Datenbank gespeichert (Supabase, Frankfurt). 
                     Alle Nutzer:innen teilen sich dieselbe Datenbank — ein Fund in Bamberg ist sofort in Heidelberg sichtbar.
@@ -1670,7 +1609,7 @@
             
             <!-- Inventory prefix settings -->
             <div class="card" style="padding:14px;margin-bottom:16px;">
-                <h4 style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">🏷️ Nummerierungs-Schema</h4>
+                <h4 style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">Nummerierungs-Schema</h4>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
                     <div>
                         <label style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:3px;">Grabungskürzel</label>
@@ -1721,21 +1660,21 @@
                             <input type="text" id="custom-label-proj" value="Project_2025">
                         </div>
                     </div>
-                    <button class="btn btn-secondary" onclick="addCustomLabel()">➕ <span id="txt-add-custom">Hinzufügen</span></button>
+                    <button class="btn btn-secondary" onclick="addCustomLabel()"><span id="txt-add-custom">Hinzufügen</span></button>
                     <div class="custom-labels-list" id="custom-labels-list"></div>
                 </div>
 
                 <hr style="border-color:var(--border);margin:20px 0;">
                 <div id="label-preview-area"></div>
                 <button class="btn btn-primary btn-full" onclick="createLabelsPDF()" id="btn-create-pdf" style="margin-top:16px;">
-                    📄 <span id="txt-create-pdf">PDF erstellen</span>
+                    <span id="txt-create-pdf">PDF erstellen</span>
                 </button>
             </div>
         </div>
 
         <!-- TAB: Inventory List -->
         <div class="tab-content" id="tab-inventory">
-            <h2 class="section-header">📋 Inventarliste</h2>
+            <h2 class="section-header">Inventarliste</h2>
             <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;" id="inventory-explain">
                 Generiert eine strukturierte Fundaufnahmeliste aus den analysierten Fragmenten — 
                 automatisch gezählt und nach Art (Rand/Wand/Boden), Typ und Material gruppiert. 
@@ -1744,7 +1683,7 @@
             
             <!-- Fundbeutel header -->
             <div class="card" style="padding:14px;margin-bottom:16px;">
-                <h4 style="font-size:13px;color:var(--accent);margin-bottom:10px;">📦 Fundbeutel-Zuordnung</h4>
+                <h4 style="font-size:13px;color:var(--accent);margin-bottom:10px;">Fundbeutel-Zuordnung</h4>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
                     <div>
                         <label style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:3px;">Befundnummer</label>
@@ -1772,7 +1711,7 @@
                     <option value="cloud">☁️ Veröffentlichte Funde</option>
                 </select>
                 <button class="btn btn-primary" onclick="generateInventory()" style="font-size:13px;">
-                    📋 Inventarliste generieren
+                    Inventarliste generieren
                 </button>
             </div>
             
@@ -1789,16 +1728,16 @@
 
         <!-- TAB: Changelog -->
         <div class="tab-content" id="tab-changelog">
-            <h2 class="section-header">📋 <span id="changelog-header-text">Versionshistorie</span></h2>
+            <h2 class="section-header"><span id="changelog-header-text">Versionshistorie</span></h2>
             <div id="changelog-content"></div>
         </div>
 
         <!-- TAB: Privacy -->
         <div class="tab-content" id="tab-privacy">
-            <h2 class="section-header">🔒 <span id="privacy-header-text">Datenschutz</span></h2>
+            <h2 class="section-header"><span id="privacy-header-text">Datenschutz</span></h2>
 
             <div style="margin-bottom:24px;">
-                <h3 style="font-size:16px;margin-bottom:12px;" id="cookie-settings-title">🍪 Cookie-Einstellungen</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;" id="cookie-settings-title">Cookie-Einstellungen</h3>
                 <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;">
                     <div>
                         <strong id="priv-necessary-title">Notwendige Cookies</strong>
@@ -1811,7 +1750,7 @@
                         <input type="checkbox" checked id="priv-func-checkbox">
                     </div>
                 </div>
-                <button class="btn btn-secondary" onclick="saveCookieSettings()">💾 <span id="txt-save-cookies">Einstellungen speichern</span></button>
+                <button class="btn btn-secondary" onclick="saveCookieSettings()"><span id="txt-save-cookies">Einstellungen speichern</span></button>
             </div>
 
             <hr style="border-color:var(--border);margin:24px 0;">
@@ -1820,17 +1759,17 @@
 
             <hr style="border-color:var(--border);margin:24px 0;">
 
-            <h3 style="font-size:16px;margin-bottom:12px;" id="priv-settings-title">🔒 Datenschutz-Einstellungen</h3>
+            <h3 style="font-size:16px;margin-bottom:12px;" id="priv-settings-title">Datenschutz-Einstellungen</h3>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                <button class="btn btn-secondary" onclick="exportUserData()">📥 <span id="txt-export">Meine Daten exportieren</span></button>
-                <button class="btn btn-danger" onclick="showDeleteAccountModal()">🗑️ <span id="txt-delete">Account löschen</span></button>
+                <button class="btn btn-secondary" onclick="exportUserData()"><span id="txt-export">Meine Daten exportieren</span></button>
+                <button class="btn btn-danger" onclick="showDeleteAccountModal()"><span id="txt-delete">Account löschen</span></button>
             </div>
             <div id="export-data-output" style="margin-top:16px;"></div>
         </div>
 
         <!-- TAB: About / Tech -->
         <div class="tab-content" id="tab-about">
-            <h2 class="section-header">ℹ️ Über ShardMind</h2>
+            <h2 class="section-header">Über ShardMind</h2>
             
             <!-- Share section -->
             <div style="background:linear-gradient(135deg, rgba(99,102,241,0.08), rgba(99,102,241,0.02));border:1px solid var(--accent);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:24px;">
@@ -1840,15 +1779,15 @@
                         <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Leite ShardMind an Kolleg:innen weiter — je mehr Feedback, desto besser!</div>
                     </div>
                     <div style="display:flex;gap:8px;">
-                        <button class="btn btn-primary" onclick="copyShareLink()" style="font-size:12px;padding:8px 16px;">📋 Link kopieren</button>
-                        <button class="btn btn-secondary" onclick="shareViaEmail()" style="font-size:12px;padding:8px 16px;">📧 Per E-Mail</button>
+                        <button class="btn btn-primary" onclick="copyShareLink()" style="font-size:12px;padding:8px 16px;">Link kopieren</button>
+                        <button class="btn btn-secondary" onclick="shareViaEmail()" style="font-size:12px;padding:8px 16px;">Per E-Mail</button>
                     </div>
                 </div>
             </div>
             
             <!-- Project -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">🏺 Das Projekt</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Das Projekt</h3>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
                     <strong>ShardMind</strong> ist ein KI-gestütztes Werkzeug zur Analyse und Dokumentation archäologischer 
                     Fundfragmente. Entwickelt von Schüler:innen des Max-Planck-Gymnasiums München im Rahmen der 
@@ -1877,7 +1816,7 @@
             
             <!-- Betreiber & Infrastruktur -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">🏢 Betreiber & Infrastruktur</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Betreiber & Infrastruktur</h3>
                 <table style="width:100%;border-collapse:collapse;font-size:13px;">
                     <tr style="border-bottom:1px solid var(--border);">
                         <td style="padding:8px 0;font-weight:600;width:35%;">Betreiber</td>
@@ -1911,7 +1850,7 @@
             
             <!-- Tech Stack -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">⚙️ Technische Basis</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Technische Basis</h3>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
                     ShardMind nutzt <strong>klassische Computer Vision</strong> (kein Deep Learning / kein PyTorch). 
                     Alles läuft <strong>vollständig im Browser</strong> — kein Server, keine Cloud, kein Daten-Upload.
@@ -1951,7 +1890,7 @@
             
             <!-- What's NOT included -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">🚧 Ehrliche Grenzen</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Ehrliche Grenzen</h3>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
                     ShardMind kann vieles <strong>nicht</strong>, was erfahrene Archäolog:innen können:
                 </p>
@@ -1976,7 +1915,7 @@
             
             <!-- Roadmap -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">🗺️ Nächste Schritte</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Nächste Schritte</h3>
                 <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
                     <div>🔲 <strong>Trainierte Modelle (KI)</strong> — CNN für Gefäßteil-Erkennung und Kulturzuweisung. Benötigt gelabelte Trainingsdaten — z.B. en-bloc geborgene Urnen aus eisenzeitlichen Gräberfeldern als Trainingsmaterial. Vorgängerprojekt: <a href="http://www.archaide.eu/" target="_blank" style="color:var(--accent);">ArchAIDE</a> (EU, 2016–2019, 2,46 Mio. €) — Dekor- und Form-Erkennung via Deep Learning, ~25.000 fotografierte Scherben, Hauptproblem: zu wenig Vergleichsmaterial</div>
                     <div>✅ <strong>Wiedererkennung</strong> — Scherben beim erneuten Scannen als bereits bekannt erkennen (visueller Fingerabdruck)</div>
@@ -1993,7 +1932,7 @@
             
             <!-- Feedback partners -->
             <div class="card" style="padding:20px;margin-bottom:20px;">
-                <h3 style="font-size:16px;margin-bottom:12px;">🤝 Fachliches Feedback & Kooperation</h3>
+                <h3 style="font-size:16px;margin-bottom:12px;">Fachliches Feedback & Kooperation</h3>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
                     Wir danken allen Archäolog:innen, die uns mit ihrer Expertise unterstützt haben. 
                     Ihr Feedback hat ShardMind von einem Schulprojekt zu einem praxisnahen Werkzeug gemacht.
@@ -2020,7 +1959,7 @@
         
         <!-- TAB: Help -->
         <div class="tab-content" id="tab-help">
-            <h2 class="section-header">❓ <span id="help-header-text">Anleitung</span></h2>
+            <h2 class="section-header"><span id="help-header-text">Anleitung</span></h2>
             <div class="help-content" id="help-content-area"></div>
         </div>
     </div>
@@ -2029,12 +1968,12 @@
 <!-- ======================= DELETE ACCOUNT MODAL ======================= -->
 <div class="modal-overlay" id="delete-modal">
     <div class="modal">
-        <h3 id="delete-modal-title">🗑️ Account löschen</h3>
+        <h3 id="delete-modal-title">Account löschen</h3>
         <p style="color:var(--text-secondary);margin-bottom:20px;" id="delete-modal-text">
             Sind Sie sicher? Dies kann nicht rückgängig gemacht werden!
         </p>
         <div style="display:flex;gap:12px;">
-            <button class="btn btn-danger" onclick="confirmDeleteAccount()">❌ <span id="txt-confirm-delete">Ja, löschen</span></button>
+            <button class="btn btn-danger" onclick="confirmDeleteAccount()"><span id="txt-confirm-delete">Ja, löschen</span></button>
             <button class="btn btn-secondary" onclick="hideDeleteAccountModal()">Abbrechen</button>
         </div>
     </div>

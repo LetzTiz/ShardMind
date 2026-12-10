@@ -30,10 +30,21 @@ function showLoginTab(tab) {
 }
 
 function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById(`tab-${name}`);
+    if (!panel) return;
+    // Mark the nav entry by its data-tab, so switchTab() also works when it
+    // is called from other buttons (wizard) or from code
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === name;
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.getElementById(`tab-${name}`).classList.add('active');
-    event.target.closest('.tab-btn').classList.add('active');
+    panel.classList.add('active');
+    toggleMobileSidebar(false);
+    document.querySelector('.main-content')?.scrollTo?.({ top: 0 });
+    window.scrollTo?.({ top: 0 });
     
     // Initialize tab-specific features
     if (name === 'profile') {
@@ -52,8 +63,12 @@ function switchTab(name) {
     }
 }
 
-function toggleMobileSidebar() {
-    document.getElementById('sidebar').classList.toggle('mobile-open');
+function toggleMobileSidebar(open) {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    const next = typeof open === 'boolean' ? open : !sidebar.classList.contains('mobile-open');
+    sidebar.classList.toggle('mobile-open', next);
+    document.body.classList.toggle('nav-open', next);
 }
 
 // ==================================================
@@ -84,6 +99,11 @@ function updateAllTranslations() {
     const updates = {
         'login-tagline': T('login_tagline'),
         'start-tagline': T('app_tagline'),
+        'start-title': T('start_title'),
+        'txt-advanced': T('advanced_settings'),
+        'upload-sub': T('upload_sub'),
+        'txt-share-link': T('share_link'),
+        'lbl-material-type': T('material'),
         'upload-label': T('upload_label'),
         'sidebar-upload-title': T('upload_title'),
         'lbl-min-size': T('min_size'),
@@ -169,6 +189,7 @@ function updateAllTranslations() {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
     });
+    if (typeof updateThemeToggle === 'function') updateThemeToggle();
     
     // Update mode select options
     const modeSelect = document.getElementById('select-mode');
@@ -354,6 +375,8 @@ function showApp() {
     document.getElementById('login-page').style.display = 'none';
     document.getElementById('app-page').classList.add('active');
     document.getElementById('sidebar-username').textContent = displayName || currentUser || '?';
+    const avatar = document.getElementById('sidebar-avatar');
+    if (avatar) avatar.textContent = String(displayName || currentUser || '?').trim().charAt(0).toUpperCase() || '?';
     
     updateAllTranslations();
     updateDBMetrics();
@@ -393,8 +416,10 @@ function updateDBMetrics() {
     const data = getUserData();
     const pc = Object.keys(data.pieces || {}).length;
     const gc = Object.keys(data.clusters || {}).length;
-    document.getElementById('db-fragments-count').textContent = pc;
-    document.getElementById('db-groups-count').textContent = gc;
+    const fragEl = document.getElementById('db-fragments-count');
+    if (fragEl) fragEl.textContent = pc;
+    const groupEl = document.getElementById('db-groups-count');
+    if (groupEl) groupEl.textContent = gc;
 }
 
 // ==================================================

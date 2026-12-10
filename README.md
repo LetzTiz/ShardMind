@@ -37,13 +37,13 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 - Konten über Supabase Auth, Cloud-Datenbank in Frankfurt (EU)
 - Fragmente veröffentlichen, durchsuchen und importieren; ganze Sammlungen mit anderen teilen
 - Gast-Modus ohne Konto; wenn Supabase nicht erreichbar ist, laufen Login und Registrierung lokal weiter (`localStorage`)
-- Oberfläche auf Deutsch und Englisch, mit geführtem 5-Schritte-Modus für Einsteiger
+- Oberfläche auf Deutsch und Englisch, helles und dunkles Farbschema, geführter 5-Schritte-Modus für Einsteiger
 
 ## Tech-Stack
 
 | Bereich | Technik |
 |---|---|
-| Oberfläche | HTML, CSS, JavaScript (ohne Framework) |
+| Oberfläche | HTML, CSS, JavaScript (ohne Framework), Icons von [Lucide](https://lucide.dev), Schriften Spectral und IBM Plex |
 | Bildanalyse | Python im Browser über [PyScript](https://pyscript.net) / Pyodide: OpenCV, NumPy, scikit-learn, SciPy, Pillow |
 | 3D | three.js |
 | PDFs und QR-Codes | jsPDF, qrcode.js |
@@ -70,6 +70,7 @@ Die rechenintensive Bildverarbeitung passiert komplett auf dem Gerät des Nutzer
 index.html              Markup der App
 css/style.css           Styles
 js/
+  theme.js              Hell/Dunkel-Umschalter (lädt im <head>, damit nichts flackert)
   boot.js               Notfall-Timer, falls der Start hängt
   config.js             Version, Supabase-Verbindung, App-Zustand
   i18n.js, texts.js     Übersetzungen, Changelog, Datenschutztexte
