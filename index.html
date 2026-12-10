@@ -699,7 +699,7 @@
             
             <!-- Thesaurus / Term Suggestions -->
             <div style="margin-top:24px;">
-                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);"><span id="ctx-thesaurus-title">KI-gestützter Thesaurus</span></h3>
+                <h3 style="font-size:18px;margin-bottom:16px;color:var(--accent);"><span id="ctx-thesaurus-title">Begriffs-Thesaurus</span></h3>
                 <div class="feature-explanation">
                     <p>
                         <span id="ctx-thesaurus-explain">Merkmale und ihre Bezeichnungen unterscheiden sich je nach Region und Zeitstellung.
@@ -830,17 +830,15 @@
             
             <div class="feature-explanation" style="border-left:3px solid var(--warning);">
                 <p>
-                    <strong>⚠️ Hinweis zur digitalen Rekonstruktion:</strong>
-                    <span id="recon-disclaimer-text">Bruchkanten erodieren und verrunden über Tausende von Jahren — eine perfekte Passung über die Bruchform ist selten möglich. 
-                    Vielversprechender ist das Matching über <strong>Verzierungsmuster</strong>: Welche Scherben tragen das gleiche Dekor und gehören wahrscheinlich zum selben Gefäß?
-                    Bei einfachen Problemen mit gut abstrahierbarem Kantenverlauf kann eine maschinelle Zuordnung schneller sein als der Mensch. 
-                    Komplexe Rekonstruktionen erfordern jedoch weiterhin menschliche Expertise.
-                    Diese 2D/3D-Rekonstruktion bietet eine Annäherung — für eine präzise Rekonstruktion ist physische Anpassung erforderlich.</span>
+                    <strong>So funktionieren die Ansichten:</strong>
+                    <span id="recon-disclaimer-text">Die <strong>2D-Anordnung</strong> legt einen Kreis durch die Positionen der Scherben einer Gruppe und zeigt sie so, wie sie auf dem Foto liegen, skaliert auf den geschätzten Gefäßumfang. Sie verschiebt und dreht keine Scherben.
+                    Die <strong>Kantenpassungen</strong> vergleichen die Krümmung der Bruchkanten und schlagen Paare vor, die zusammenpassen könnten. Das <strong>3D-Modell</strong> baut aus einem gewählten Profil ein drehsymmetrisches Gefäß und legt die Scherben als Textur darauf.
+                    Bruchkanten verrunden über Jahrtausende, deshalb ist eine exakte Passung über die Bruchform selten möglich. Alle Ansichten sind Annäherungen; eine echte Rekonstruktion braucht weiterhin die Scherben in der Hand.</span>
                 </p>
             </div>
             
             <div class="recon-mode-toggle">
-                <button class="recon-mode-btn active" onclick="setReconMode('2d', this)">2D-Ansicht</button>
+                <button class="recon-mode-btn active" onclick="setReconMode('2d', this)">2D-Anordnung</button>
                 <button class="recon-mode-btn" onclick="setReconMode('3d', this)">3D-Modell</button>
             </div>
 
@@ -1789,8 +1787,8 @@
             <div class="card" style="padding:20px;margin-bottom:20px;">
                 <h3 style="font-size:16px;margin-bottom:12px;">Das Projekt</h3>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
-                    <strong>ShardMind</strong> ist ein KI-gestütztes Werkzeug zur Analyse und Dokumentation archäologischer 
-                    Fundfragmente. Entwickelt von Schüler:innen des Max-Planck-Gymnasiums München im Rahmen der 
+                    <strong>ShardMind</strong> ist ein Werkzeug zur Analyse und Dokumentation archäologischer 
+                    Fundfragmente. Es arbeitet mit klassischer Bildverarbeitung, nachvollziehbaren Regeln aus dem Feedback von Fachleuten und Clustering ohne Trainingsdaten. Entwickelt von Schüler:innen des Max-Planck-Gymnasiums München im Rahmen der 
                     <strong>FIRST LEGO League</strong> (Saison 2024/25, Thema: Unterwasser-Archäologie).
                 </p>
                 <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-top:8px;">

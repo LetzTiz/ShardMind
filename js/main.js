@@ -102,7 +102,7 @@ function updateOfflineStatus() {
 // ==================================================
 function copyShareLink() {
     const url = BASE_URL;
-    const text = `ShardMind — KI-gestützte Analyse archäologischer Fundfragmente\n${url}\n\nBrowser-basiert, offline-fähig, kostenlos. Feedback willkommen!`;
+    const text = `ShardMind — Bildanalyse und Dokumentation archäologischer Fundfragmente\n${url}\n\nBrowser-basiert, offline-fähig, kostenlos. Feedback willkommen!`;
     if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => {
             toast(currentLang === 'de' ? '🔗 Link kopiert!' : '🔗 Link copied!', 'success');
@@ -127,7 +127,7 @@ function fallbackCopy(text) {
 }
 
 function shareViaEmail() {
-    const subject = encodeURIComponent('ShardMind — KI-Analyse für archäologische Fundfragmente');
+    const subject = encodeURIComponent('ShardMind — Bildanalyse für archäologische Fundfragmente');
     const body = encodeURIComponent(
         `Hallo,\n\nich möchte dir ShardMind zeigen — ein browser-basiertes Tool zur automatischen Analyse und Dokumentation archäologischer Fundfragmente (Keramik, Glas, Knochen u.a.).\n\n` +
         `→ ${BASE_URL}\n\n` +

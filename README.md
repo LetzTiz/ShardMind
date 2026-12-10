@@ -25,8 +25,9 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 
 **Gruppieren und Rekonstruieren**
 - Ähnlichkeitsvergleich und hierarchisches Clustering (scikit-learn), um zusammengehörige Scherben zu finden
-- Vergleich der Bruchkanten, um passende Fragmente zu finden, und 2D-Rekonstruktion von Gruppen
-- 3D-Gefäßrekonstruktion mit three.js, Profilschnitt und automatische Strichzeichnung der Verzierung
+- Vergleich der Bruchkanten über ihr Krümmungsprofil, der mögliche Passungen als Liste vorschlägt
+- 2D-Anordnung einer Gruppe auf dem geschätzten Gefäßumfang (die Scherben bleiben dabei, wie sie auf dem Foto liegen)
+- Drehsymmetrisches 3D-Gefäßmodell mit three.js, Profilschnitt und automatische Strichzeichnung der Verzierung
 
 **Dokumentieren**
 - PDF-Etiketten mit QR-Code und Inventarnummer
@@ -38,6 +39,18 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 - Fragmente veröffentlichen, durchsuchen und importieren; ganze Sammlungen mit anderen teilen
 - Gast-Modus ohne Konto; wenn Supabase nicht erreichbar ist, laufen Login und Registrierung lokal weiter (`localStorage`)
 - Oberfläche auf Deutsch und Englisch, helles und dunkles Farbschema, geführter 5-Schritte-Modus für Einsteiger
+
+## Wie die Analyse funktioniert
+
+ShardMind enthält **kein trainiertes KI-Modell**. Das ist eine bewusste Entscheidung: Für archäologische Keramik gibt es kaum beschriftete Fotos zum Trainieren, und Fachleute müssen jedes Ergebnis nachvollziehen können.
+
+| Schritt | Verfahren |
+|---|---|
+| Fragmente finden | Schwellenwerte (Otsu, adaptiv), Canny-Kanten, Konturen; berührende Scherben per Distanztransformation und Watershed trennen |
+| Beschreiben | Gemessene Merkmale: Farbe (mit Munsell-Notation), Fläche, Kompaktheit, Krümmung |
+| Gruppieren | Gewichtete Ähnlichkeit (Farbe, Material, Größe, Form) und hierarchisches Clustering. Das ist unüberwachtes maschinelles Lernen: Es rechnet bei jeder Analyse neu und braucht keine Trainingsdaten. |
+| Kantenpassungen | Umriss auf 64 Punkte normieren, Krümmungsprofil berechnen, Profile zweier Scherben in 8 Drehungen per Kreuzkorrelation vergleichen |
+| Kulturstufe | Regelbasiertes Punktesystem mit festen Punkten aus dem Feedback von Fachleuten (z. B. Verzierungstyp 30, LBK-Bandtyp 25, Material 15, Verzierungstechnik 15, Farbe 5, Krümmung 2) – ausdrücklich nur ein Vorschlag |
 
 ## Tech-Stack
 
