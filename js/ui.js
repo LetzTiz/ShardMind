@@ -130,6 +130,8 @@ function updateAllTranslations() {
         'lbl-reg-confirm': T('password_confirm'),
         'btn-login': T('login_btn'),
         'btn-register': T('register_btn'),
+        'btn-guest': T('guest_btn'),
+        'guest-hint': T('guest_hint'),
         'account-info-text': T('account_info'),
         'progress-text': T('analyzing'),
         'cookie-settings-title': T('cookie_settings'),

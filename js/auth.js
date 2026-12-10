@@ -9,6 +9,29 @@ function saveUserMap(map) {
     localStorage.setItem('shardmind_user_map', JSON.stringify(map));
 }
 
+// supabase-js reports network and server problems (e.g. a paused free
+// project) as an error object instead of throwing. Those should behave like
+// being offline, so login and registration fall back to local accounts.
+function isCloudUnavailable(error) {
+    if (!error) return false;
+    if (error.name === 'AuthRetryableFetchError') return true;
+    return !error.status || error.status >= 500;
+}
+
+// Try the app without an account: data stays in this browser only
+function startGuestSession() {
+    currentUser = 'gast@shardmind.local';
+    displayName = currentLang === 'de' ? 'Gast' : 'Guest';
+    const db = getDB();
+    if (!db[currentUser]) {
+        db[currentUser] = { pw_hash: '', display_name: displayName, created: new Date().toISOString(), data: { pieces: {}, clusters: {} } };
+        saveDB(db);
+    }
+    localStorage.setItem('shardmind_user', currentUser);
+    localStorage.setItem('shardmind_display_name', displayName);
+    showApp();
+}
+
 async function handleLogin(e) {
     e.preventDefault();
     const username = document.getElementById('login-username').value.trim();
@@ -35,7 +58,9 @@ async function handleLogin(e) {
                 showApp();
                 return false;
             }
-            if (error) {
+            if (error && isCloudUnavailable(error)) {
+                console.warn('[ShardMind] Cloud not reachable, trying local login:', error.message);
+            } else if (error) {
                 let msg = error.message;
                 if (msg.includes('Invalid login')) msg = currentLang === 'de' ? 'Benutzername oder Passwort falsch' : 'Invalid username or password';
                 err.textContent = msg;
@@ -134,6 +159,7 @@ async function handleRegister(e) {
     }
     
     // Try Supabase
+    let cloudDown = false;
     if (sb) {
         try {
             const { data, error } = await sb.auth.signUp({ 
@@ -159,14 +185,21 @@ async function handleRegister(e) {
                 msg.style.display = 'block';
                 return false;
             }
-            // Translate common errors
-            let errMsg = error.message;
-            if (errMsg.includes('already registered')) errMsg = currentLang === 'de' ? 'Diese E-Mail ist bereits registriert' : 'This email is already registered';
-            msg.textContent = errMsg;
-            msg.style.color = 'var(--error)';
-            msg.style.display = 'block';
-            return false;
+            if (isCloudUnavailable(error)) {
+                // Cloud not reachable (e.g. paused project): register locally below
+                console.warn('[ShardMind] Cloud not reachable, registering locally:', error.message);
+                cloudDown = true;
+            } else {
+                // Translate common errors
+                let errMsg = error.message;
+                if (errMsg.includes('already registered')) errMsg = currentLang === 'de' ? 'Diese E-Mail ist bereits registriert' : 'This email is already registered';
+                msg.textContent = errMsg;
+                msg.style.color = 'var(--error)';
+                msg.style.display = 'block';
+                return false;
+            }
         } catch(ex) {
+            cloudDown = true;
             console.warn('[ShardMind] Supabase register failed, using local:', ex);
         }
     }
@@ -185,6 +218,11 @@ async function handleRegister(e) {
     map2[name.toLowerCase()] = email;
     saveUserMap(map2);
     msg.textContent = currentLang === 'de' ? `✓ Willkommen, ${name}! Du kannst dich jetzt anmelden.` : `✓ Welcome, ${name}! You can now log in.`;
+    if (cloudDown) {
+        msg.textContent += currentLang === 'de'
+            ? ' (Cloud gerade nicht erreichbar – das Konto ist nur auf diesem Gerät gespeichert.)'
+            : ' (Cloud not reachable right now – this account is stored on this device only.)';
+    }
     msg.style.color = 'var(--success)';
     msg.style.display = 'block';
     return false;

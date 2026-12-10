@@ -2,7 +2,7 @@
 
 **Ein Foto von vielen Keramikscherben rein, eine fertige Fund-Dokumentation raus.** ShardMind erkennt jede Scherbe auf dem Bild, beschreibt und gruppiert sie, schlägt Rekonstruktionen vor und erzeugt Etiketten, Inventarlisten und Berichte. Alles läuft im Browser, ohne Installation und ohne eigenen Server.
 
-**Live-Demo:** https://letztiz.github.io/ShardMind/
+**Live-Demo:** https://letztiz.github.io/ShardMind/ – zum Testen einfach „Ohne Konto ausprobieren“ klicken.
 
 ## Das Problem
 
@@ -36,7 +36,7 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 **Teilen**
 - Konten über Supabase Auth, Cloud-Datenbank in Frankfurt (EU)
 - Fragmente veröffentlichen, durchsuchen und importieren; ganze Sammlungen mit anderen teilen
-- Speichert lokal im `localStorage` weiter, wenn Supabase nicht erreichbar ist
+- Gast-Modus ohne Konto; wenn Supabase nicht erreichbar ist, laufen Login und Registrierung lokal weiter (`localStorage`)
 - Oberfläche auf Deutsch und Englisch, mit geführtem 5-Schritte-Modus für Einsteiger
 
 ## Tech-Stack
