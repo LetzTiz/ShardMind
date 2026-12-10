@@ -487,7 +487,9 @@ function getSelectedIndices() {
     return [...document.querySelectorAll('.gallery-select-cb:checked')].map(cb => parseInt(cb.dataset.idx));
 }
 
-async function publishSelected() {
+// Publishes the fragments ticked in the gallery (checkboxes .gallery-select-cb).
+// The publish panel in the cloud tab has its own publishSelected() in cloud.js.
+async function publishGallerySelection() {
     const indices = getSelectedIndices();
     if (indices.length === 0) {
         toast(currentLang === 'de' ? 'Keine Fragmente ausgewählt' : 'No fragments selected', 'info');
