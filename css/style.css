@@ -1244,3 +1244,24 @@ input[type="range"]::-moz-range-thumb {
     border-radius: var(--radius); margin-bottom: 6px;
     font-size: 13px;
 }
+
+/* ---------- Assembly (Zusammensetzen) ---------- */
+.assemble-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.assemble-status { margin-top: 14px; font-size: 14px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px; }
+.assemble-status:empty { display: none; }
+.scale-progress { width: 162px; height: 8px; border: 1px solid var(--scale-ink); background: var(--scale-paper); overflow: hidden; }
+.scale-progress span { display: block; width: 16px; height: 100%; background: var(--scale-ink); animation: loadSlide 1.6s steps(10) infinite; }
+#assemble-results { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.assemble-group-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.assemble-group-head .panel-title { margin-bottom: 2px; }
+.assemble-group-head .hint { margin-top: 0; }
+.assemble-img {
+    display: block; width: 100%; max-height: 640px; object-fit: contain;
+    border-radius: var(--radius); background: var(--bg-secondary); border: 1px solid var(--border);
+}
+.assemble-joins { margin-top: 12px; }
+.assemble-joins summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.assemble-joins ul { list-style: none; margin-top: 8px; display: grid; gap: 4px; }
+.assemble-joins li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 5px 8px; border-radius: var(--radius-sm); background: var(--bg-secondary); }
+.assemble-fit { font-family: var(--font-mono); color: var(--text-primary); }
+@media (max-width: 900px) { .assemble-layout { grid-template-columns: 1fr; } }

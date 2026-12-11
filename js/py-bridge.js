@@ -79,3 +79,28 @@ async function callPyReconstruction(pieces, canvasSize) {
         return null;
     }
 }
+
+// Put fragments back together by their break edges (Python: py_assemble)
+async function callPyAssembly(pieces) {
+    if (!window.py_assemble) {
+        console.error("Python not ready");
+        return null;
+    }
+    try {
+        const simplified = pieces.map(p => ({
+            id: p.id,
+            thumbnailDataUrl: p.thumbnailDataUrl || '',
+            offset: p.offset || [0, 0],
+            contour_global: p.contour_global || [],
+            thumbnail_shape: p.thumbnail_shape || null,
+        }));
+        const result = window.py_assemble(simplified);
+        if (result && typeof result.toJs === 'function') {
+            return result.toJs({dict_converter: Object.fromEntries});
+        }
+        return result;
+    } catch (err) {
+        console.error("Assembly error:", err);
+        return null;
+    }
+}

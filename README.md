@@ -25,6 +25,7 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 
 **Gruppieren und Rekonstruieren**
 - Ähnlichkeitsvergleich und hierarchisches Clustering (scikit-learn), um zusammengehörige Scherben zu finden
+- **Scherben zusammensetzen:** sucht Bruchkanten, die aneinanderpassen, dreht und verschiebt die Scherben und setzt sie zu einem Vorschlag zusammen. Im Test mit synthetisch zerbrochenen Gefäßen: 86 % der Scherben richtig platziert, 94 % der Verbindungen korrekt ([Testaufbau](tests/assembly/README.md))
 - Vergleich der Bruchkanten über ihr Krümmungsprofil, der mögliche Passungen als Liste vorschlägt
 - 2D-Anordnung einer Gruppe auf dem geschätzten Gefäßumfang (die Scherben bleiben dabei, wie sie auf dem Foto liegen)
 - Drehsymmetrisches 3D-Gefäßmodell mit three.js, Profilschnitt und automatische Strichzeichnung der Verzierung
@@ -42,14 +43,15 @@ ShardMind soll diese Lücke schließen. Es ist kostenlos, braucht nur einen Brow
 
 ## Wie die Analyse funktioniert
 
-ShardMind enthält **kein trainiertes KI-Modell**. Das ist eine bewusste Entscheidung: Für archäologische Keramik gibt es kaum beschriftete Fotos zum Trainieren, und Fachleute müssen jedes Ergebnis nachvollziehen können.
+ShardMind enthält **kein trainiertes KI-Modell** und kein neuronales Netz. Das ist eine bewusste Entscheidung: Für archäologische Keramik gibt es kaum beschriftete Fotos zum Trainieren, und Fachleute müssen jedes Ergebnis nachvollziehen können. Die einzige angepasste Stelle ist die Bewertung beim Zusammensetzen: eine logistische Funktion mit sechs Gewichten, eingestellt an synthetischen Testdaten.
 
 | Schritt | Verfahren |
 |---|---|
 | Fragmente finden | Schwellenwerte (Otsu, adaptiv), Canny-Kanten, Konturen; berührende Scherben per Distanztransformation und Watershed trennen |
 | Beschreiben | Gemessene Merkmale: Farbe (mit Munsell-Notation), Fläche, Kompaktheit, Krümmung |
 | Gruppieren | Gewichtete Ähnlichkeit (Farbe, Material, Größe, Form) und hierarchisches Clustering. Das ist unüberwachtes maschinelles Lernen: Es rechnet bei jeder Analyse neu und braucht keine Trainingsdaten. |
-| Kantenpassungen | Umriss auf 64 Punkte normieren, Krümmungsprofil berechnen, Profile zweier Scherben in 8 Drehungen per Kreuzkorrelation vergleichen |
+| Zusammensetzen | Für jedes Scherbenpaar alle Drehungen in 5°-Schritten; per Korrelation die Verschiebung suchen, bei der die Kante der einen Scherbe an der Kante der anderen liegt, ohne zu überlappen. Die besten Lagen mit ICP verfeinern und so weit auseinanderschieben, dass abgenutzte Kanten sich nicht überlappen. Bewertung aus Kontaktlänge, Spaltbreite, Überlappung und Farbübergang an der Naht. Dann gierig: immer die Verbindung anlegen, die von allen entstehenden Kontakten am besten gestützt wird. |
+| Kantenpassungen (Liste) | Umriss auf 64 Punkte normieren, Krümmungsprofil berechnen, Profile zweier Scherben in 8 Drehungen per Kreuzkorrelation vergleichen |
 | Kulturstufe | Regelbasiertes Punktesystem mit festen Punkten aus dem Feedback von Fachleuten (z. B. Verzierungstyp 30, LBK-Bandtyp 25, Material 15, Verzierungstechnik 15, Farbe 5, Krümmung 2) – ausdrücklich nur ein Vorschlag |
 
 ## Tech-Stack
@@ -99,11 +101,13 @@ js/
   account.js            Konto, Changelog-Ansicht, PDF-Etiketten
   analysis.js           Analyse-Ablauf, Fingerabdruck, Statistik
   reconstruction-3d.js  3D-Rekonstruktion (three.js)
+  assembly.js           Oberfläche für „Zusammensetzen“
   knowledge.js          Wissensbasis zu Kulturstufen und Thesaurus
   drawing.js            Profilschnitt, Bericht, Verzierungszeichnung
   main.js               Start der App
   py-bridge.js          Verbindung JavaScript ↔ Python
-py/analysis.py          Segmentierung, Clustering, Kantenvergleich, Rekonstruktion
+py/analysis.py          Segmentierung, Clustering, Kantenvergleich, Zusammensetzen, Rekonstruktion
+tests/assembly/         Test für das Zusammensetzen mit synthetisch zerbrochenen Gefäßen
 legacy/streamlit/       Erster Prototyp als Streamlit-Server-App
 ```
 

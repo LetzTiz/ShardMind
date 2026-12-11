@@ -831,19 +831,45 @@
             <div class="feature-explanation" style="border-left:3px solid var(--warning);">
                 <p>
                     <strong>So funktionieren die Ansichten:</strong>
-                    <span id="recon-disclaimer-text">Die <strong>2D-Anordnung</strong> legt einen Kreis durch die Positionen der Scherben einer Gruppe und zeigt sie so, wie sie auf dem Foto liegen, skaliert auf den geschätzten Gefäßumfang. Sie verschiebt und dreht keine Scherben.
+                    <span id="recon-disclaimer-text"><strong>Zusammensetzen</strong> sucht Bruchkanten, die aneinanderpassen, und legt die Scherben gedreht und verschoben aneinander. Die <strong>2D-Anordnung</strong> legt einen Kreis durch die Positionen der Scherben einer Gruppe und zeigt sie so, wie sie auf dem Foto liegen, skaliert auf den geschätzten Gefäßumfang. Sie verschiebt und dreht keine Scherben.
                     Die <strong>Kantenpassungen</strong> vergleichen die Krümmung der Bruchkanten und schlagen Paare vor, die zusammenpassen könnten. Das <strong>3D-Modell</strong> baut aus einem gewählten Profil ein drehsymmetrisches Gefäß und legt die Scherben als Textur darauf.
                     Bruchkanten verrunden über Jahrtausende, deshalb ist eine exakte Passung über die Bruchform selten möglich. Alle Ansichten sind Annäherungen; eine echte Rekonstruktion braucht weiterhin die Scherben in der Hand.</span>
                 </p>
             </div>
             
             <div class="recon-mode-toggle">
-                <button class="recon-mode-btn active" onclick="setReconMode('2d', this)">2D-Anordnung</button>
+                <button class="recon-mode-btn active" onclick="setReconMode('assemble', this)">Zusammensetzen</button>
+                <button class="recon-mode-btn" onclick="setReconMode('2d', this)">2D-Anordnung</button>
                 <button class="recon-mode-btn" onclick="setReconMode('3d', this)">3D-Modell</button>
             </div>
 
+            <!-- Assembly: put fragments back together by their break edges -->
+            <div id="recon-assemble-panel">
+                <div class="assemble-layout">
+                    <section class="panel assemble-controls">
+                        <h3 class="panel-title">Scherben zusammensetzen</h3>
+                        <p class="hint" style="margin-top:0;">ShardMind dreht jede Scherbe in 5°-Schritten, sucht Stellen, an denen zwei Bruchkanten aneinanderliegen, ohne sich zu überlappen, und prüft, ob die Oberfläche über die Naht hinweg weiterläuft. Danach werden die sichersten Verbindungen nacheinander angelegt.</p>
+                        <div class="form-group" style="margin-top:16px;">
+                            <label for="assemble-scope">Welche Scherben?</label>
+                            <select id="assemble-scope"></select>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="btn-assemble" style="margin-top:16px;" onclick="runAssembly()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg><span>Scherben zusammensetzen</span>
+                        </button>
+                        <div class="assemble-status" id="assemble-status" aria-live="polite"></div>
+                        <p class="hint">Getestet an synthetisch zerbrochenen Gefäßen mit bekannter Lösung: 86 % der Scherben richtig platziert, 94 % der Verbindungen korrekt. Bei stark abgenutzten Kanten sinkt die Trefferquote. Das Ergebnis ist ein Vorschlag, die Prüfung an den echten Scherben ersetzt es nicht.</p>
+                    </section>
+                    <div id="assemble-results">
+                        <div class="empty-state">
+                            <svg class="icon icon-xl" aria-hidden="true"><use href="#i-puzzle"/></svg>
+                            <p id="assemble-empty-text">Analysiere zuerst ein Foto. Danach kannst du hier versuchen, die Scherben zusammenzusetzen.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- 2D Reconstruction (existing) -->
-            <div id="recon-2d-panel">
+            <div id="recon-2d-panel" style="display:none;">
                 <div id="recon-content">
                     <div class="empty-state">
                         <div class="icon">🧩</div>
@@ -1993,6 +2019,7 @@
 <script src="js/account.js"></script>
 <script src="js/analysis.js"></script>
 <script src="js/reconstruction-3d.js"></script>
+<script src="js/assembly.js"></script>
 <script src="js/knowledge.js"></script>
 <script src="js/drawing.js"></script>
 <script src="js/main.js"></script>

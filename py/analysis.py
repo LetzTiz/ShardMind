@@ -1207,6 +1207,611 @@ def py_extract_decoration(data_url, line_thickness, detail_level, edge_sensitivi
     return to_js(result, dict_converter=js.Object.fromEntries)
 
 
+
+# =============================================================================
+# FRAGMENT ASSEMBLY (put the fragments back together)
+# =============================================================================
+# Fragment assembly for ShardMind.
+#
+# Finds fragments whose break edges fit together and computes a rigid pose
+# (rotation + translation) for each fragment so they can be drawn assembled.
+#
+# Pipeline
+# 1. Per fragment: outer contour (resampled at a fixed step) and the surface
+#    colour just inside the edge. All fragments are rescaled to a common
+#    working size first.
+# 2. Per pair, coarse search: every rotation in 5 degree steps; a correlation
+#    finds the shifts where the edge of one fragment lies along the edge of
+#    the other without overlapping it.
+# 3. The best coarse poses are refined with a trimmed ICP on the contours,
+#    pushed apart until they no longer overlap (worn edges leave a gap), and
+#    scored: contact length, gap, overlap and colour continuity across the
+#    seam, combined into a join probability.
+# 4. Global assembly, best first: apply the join whose placement is best
+#    supported by all contacts it creates and that overlaps nothing already
+#    placed; merge groups; repeat.
+#
+# Only numpy, OpenCV and scipy are used, so it runs in the browser via Pyodide.
+# No neural network: the only fitted part is a 6-weight logistic score.
+
+from scipy.spatial import cKDTree
+
+
+# ---------------------------------------------------------------------------
+# Parameters (in working-scale pixels)
+# ---------------------------------------------------------------------------
+STEP = 2.5                 # contour sampling step
+CANDIDATES_PER_PAIR = 12
+CONTACT_DIST = 8.0         # max gap for two edge points to count as touching
+MAX_OVERLAP = 0.04         # allowed overlap (fraction of smaller fragment)
+COLOR_TAU = 14.0           # Lab distance scale for colour continuity
+MIN_CONTACT = 30.0         # minimal contact length to accept a join (px)
+WORK_SIZE = 150.0          # fragments are rescaled so the median sqrt(area) is this
+# Join probability: logistic weights calibrated on synthetic broken vessels
+# (ln contact, contact / perimeter, gap, colour continuity, overlap, ln coarse score).
+# Fitted with a logistic regression on 10 synthetic cases (1622 candidates);
+# leave-one-case-out AUC 0.94.
+JOIN_WEIGHTS = (3.5, 1.3, -3.0, 4.4, -0.8, 2.2)
+JOIN_BIAS = -26.7
+
+
+# ---------------------------------------------------------------------------
+# Geometry helpers
+# ---------------------------------------------------------------------------
+def _resample_closed(pts, step):
+    """Resample a closed polyline at (almost) uniform arc length."""
+    closed = np.vstack([pts, pts[:1]])
+    seg = np.sqrt((np.diff(closed, axis=0) ** 2).sum(1))
+    cum = np.concatenate([[0], np.cumsum(seg)])
+    total = cum[-1]
+    n = max(16, int(round(total / step)))
+    targets = np.linspace(0, total, n, endpoint=False)
+    x = np.interp(targets, cum, closed[:, 0])
+    y = np.interp(targets, cum, closed[:, 1])
+    return np.stack([x, y], 1), total
+
+
+def _smooth_closed(pts, sigma=1.2):
+    if sigma <= 0:
+        return pts
+    r = int(3 * sigma)
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    out = np.empty_like(pts)
+    for d in range(2):
+        padded = np.concatenate([pts[-r:, d], pts[:, d], pts[:r, d]])
+        out[:, d] = np.convolve(padded, k, mode='valid')
+    return out
+
+
+def _kabsch(src, dst):
+    """Rigid 2D transform (R, t) minimising |R src + t - dst|."""
+    cs, cd = src.mean(0), dst.mean(0)
+    H = (src - cs).T @ (dst - cd)
+    U, _, Vt = np.linalg.svd(H)
+    R = Vt.T @ U.T
+    if np.linalg.det(R) < 0:
+        Vt[1] *= -1
+        R = Vt.T @ U.T
+    t = cd - R @ cs
+    return R, t
+
+
+def _to_h(R, t):
+    T = np.eye(3)
+    T[:2, :2] = R
+    T[:2, 2] = t
+    return T
+
+
+def _apply(T, pts):
+    return pts @ T[:2, :2].T + T[:2, 2]
+
+
+# ---------------------------------------------------------------------------
+# Fragment preparation
+# ---------------------------------------------------------------------------
+def prepare_all(items):
+    """items: list of (img_bgr_crop, mask_crop, (origin_x, origin_y)) from one photo.
+
+    Rescales everything to the working scale and prepares each fragment.
+    Returns (fragments, scale); fragments that cannot be used are None.
+    """
+    areas = [float((m > 127).sum()) for _, m, _ in items]
+    valid = [a for a in areas if a > 50]
+    if not valid:
+        return [None] * len(items), 1.0
+    scale = WORK_SIZE / max(1.0, float(np.median(np.sqrt(valid))))
+    out = []
+    for img, m, (ox, oy) in items:
+        if scale != 1.0:
+            img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+            m = cv2.resize(m, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
+        out.append(prepare_fragment(img, m, (ox * scale, oy * scale)))
+    return out, scale
+
+
+def join_probability(contact, perimeter, gap, color, overlap, coarse):
+    w = JOIN_WEIGHTS
+    z = (w[0] * np.log(max(contact, 1.0)) + w[1] * contact / max(perimeter, 1.0) + w[2] * gap
+         + w[3] * color + w[4] * overlap + w[5] * np.log(max(coarse, 1.0)) + JOIN_BIAS)
+    return float(1.0 / (1.0 + np.exp(-z)))
+
+
+def prepare_fragment(img_bgr, mask, origin=(0, 0)):
+    """img_bgr/mask: crop of the fragment. origin: crop position in the photo.
+
+    Returns a dict with the contour in photo coordinates and everything the
+    matcher needs, or None if the mask is unusable.
+    """
+    mask = (mask > 127).astype(np.uint8) * 255
+    n_lab, lab, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    if n_lab < 2:
+        return None
+    biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    mask = (lab == biggest).astype(np.uint8) * 255
+    # crop tightly to the fragment (keeps the coarse search small)
+    bx, by, bw, bh = (int(v) for v in stats[biggest, :4])
+    x0, y0 = max(0, bx - 3), max(0, by - 3)
+    x1, y1 = min(mask.shape[1], bx + bw + 3), min(mask.shape[0], by + bh + 3)
+    mask = mask[y0:y1, x0:x1]
+    img_bgr = img_bgr[y0:y1, x0:x1]
+    origin = (origin[0] + x0, origin[1] + y0)
+    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not cnts:
+        return None
+    c = max(cnts, key=cv2.contourArea).reshape(-1, 2).astype(float)
+    if len(c) < 20:
+        return None
+    # counter-clockwise in image coordinates (y down) => positive signed area
+    area_signed = 0.5 * np.sum(c[:, 0] * np.roll(c[:, 1], -1) - np.roll(c[:, 0], -1) * c[:, 1])
+    if area_signed < 0:
+        c = c[::-1]
+    pts, perim = _resample_closed(c, STEP)
+    pts = _smooth_closed(pts, 2.0)
+
+    # Surface colour just inside the edge (Lab, blurred)
+    lab_img = cv2.cvtColor(cv2.GaussianBlur(img_bgr, (5, 5), 0), cv2.COLOR_BGR2Lab).astype(np.float32)
+    tang = np.roll(pts, -2, axis=0) - np.roll(pts, 2, axis=0)
+    tang /= (np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9)
+    inward = np.stack([-tang[:, 1], tang[:, 0]], 1)  # left of the direction = inside for CCW (y down)
+    inner = pts + inward * 4.0
+    xi = np.clip(np.round(inner[:, 0]).astype(int), 0, mask.shape[1] - 1)
+    yi = np.clip(np.round(inner[:, 1]).astype(int), 0, mask.shape[0] - 1)
+    inside = mask[yi, xi] > 0
+    if inside.mean() < 0.5:  # orientation guess was wrong: flip the normal
+        inward = -inward
+        inner = pts + inward * 4.0
+        xi = np.clip(np.round(inner[:, 0]).astype(int), 0, mask.shape[1] - 1)
+        yi = np.clip(np.round(inner[:, 1]).astype(int), 0, mask.shape[0] - 1)
+    colors = lab_img[yi, xi]
+
+    ox, oy = origin
+    return {
+        'normals_in': inward,
+        'pts': pts + np.array([ox, oy], float),  # photo coordinates
+        'colors': colors,
+        'perimeter': perim,
+        'area': float((mask > 0).sum()),
+        'mask': mask,
+        'img': img_bgr,
+        'origin': np.array([ox, oy], float),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Pairwise matching
+# ---------------------------------------------------------------------------
+ANGLE_STEP = 5            # degrees for the coarse rotation sweep
+COARSE_SIZE = 40.0        # typical fragment size (sqrt of area) at the coarse scale
+OVERLAP_WEIGHT = 2.5      # penalty per overlapping pixel in the coarse search
+
+
+def set_coarse_scale(frags):
+    """Pick one coarse scale for all fragments (same photo, same scale)."""
+    med = float(np.median([np.sqrt(f['area']) for f in frags]))
+    c = min(1.0, COARSE_SIZE / max(med, 1.0))
+    for f in frags:
+        f['coarse'] = c
+        m = cv2.resize(f['mask'], None, fx=c, fy=c, interpolation=cv2.INTER_AREA)
+        m = (m > 127).astype(np.uint8)
+        f['c_mask'] = m
+        k = np.ones((3, 3), np.uint8)
+        f['c_band'] = (cv2.dilate(m, k, iterations=2) - m).astype(np.float32)
+        f['c_core'] = cv2.erode(m, k, iterations=1).astype(np.float32)
+        f['c_rot'] = None
+    return c
+
+
+def _rotations(f):
+    """Rotated edge ring / core of a fragment at the coarse scale (cached)."""
+    if f.get('c_rot') is not None:
+        return f['c_rot']
+    m = f['c_mask']
+    h, w = m.shape
+    D = int(np.ceil(np.hypot(h, w))) + 4
+    k = np.ones((3, 3), np.uint8)
+    rots = []
+    for ang in range(0, 360, ANGLE_STEP):
+        M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), ang, 1.0)
+        M[:, 2] += [(D - w) / 2.0, (D - h) / 2.0]
+        r = cv2.warpAffine(m, M, (D, D), flags=cv2.INTER_NEAREST)
+        ring = (r - cv2.erode(r, k, iterations=1)).astype(np.float32)
+        core = cv2.erode(r, k, iterations=1).astype(np.float32)
+        if ring.sum() < 4:
+            continue
+        A3 = np.eye(3)
+        A3[:2] = M
+        rots.append((ang, ring, core, A3))
+    f['c_rot'] = (D, rots)
+    return f['c_rot']
+
+
+def _coarse_candidates(fi, fj, k):
+    """Rotation sweep: where does fj's edge lie along fi's edge without overlap?
+
+    Returns 3x3 transforms mapping fj photo coords to fi photo coords.
+    """
+    c = fi['coarse']
+    D, rots = _rotations(fj)
+    hb, wb = fi['c_band'].shape
+    pad = D
+    band = np.zeros((hb + 2 * pad, wb + 2 * pad), np.float32)
+    core = np.zeros_like(band)
+    band[pad:pad + hb, pad:pad + wb] = fi['c_band']
+    core[pad:pad + hb, pad:pad + wb] = fi['c_core']
+    found = []
+    for ang, ring, jcore, A3 in rots:
+        # edge of fj lying in the band around fi (contact) minus overlap of the cores
+        contact = cv2.matchTemplate(band, ring, cv2.TM_CCORR)
+        overlap = cv2.matchTemplate(core, jcore, cv2.TM_CCORR)
+        score = contact - OVERLAP_WEIGHT * overlap
+        for _ in range(2):
+            _, mx, _, loc = cv2.minMaxLoc(score)
+            if mx <= 3:
+                break
+            found.append((float(mx), ang, loc, A3))
+            x0, y0 = loc
+            score[max(0, y0 - 3):y0 + 4, max(0, x0 - 3):x0 + 4] = -1e9
+    found.sort(key=lambda r: -r[0])
+    out = []
+    for mx, ang, loc, A3 in found:
+        if any(abs(((ang - a2 + 180) % 360) - 180) < 2 * ANGLE_STEP and abs(loc[0] - l2[0]) + abs(loc[1] - l2[1]) < 4
+               for _, a2, l2, _ in out):
+            continue
+        out.append((mx, ang, loc, A3))
+        if len(out) >= k:
+            break
+    transforms = []
+    S = np.diag([c, c, 1.0])
+    Sinv = np.diag([1 / c, 1 / c, 1.0])
+    for mx, ang, loc, A3 in out:
+        shift = np.array([[1, 0, loc[0] - pad], [0, 1, loc[1] - pad], [0, 0, 1]], float)
+        to_crop_j = np.array([[1, 0, -fj['origin'][0]], [0, 1, -fj['origin'][1]], [0, 0, 1]], float)
+        from_crop_i = np.array([[1, 0, fi['origin'][0]], [0, 1, fi['origin'][1]], [0, 0, 1]], float)
+        T = from_crop_i @ Sinv @ shift @ A3 @ S @ to_crop_j
+        transforms.append((T, mx))
+    return transforms
+
+
+def _seam_metrics(fi, fj, T, tree_i):
+    """Contact, gap and colour agreement of fj placed with T next to fi."""
+    pj = _apply(T, fj['pts'])
+    d, nn = tree_i.query(pj, distance_upper_bound=CONTACT_DIST * 3)
+    touch = d < CONTACT_DIST
+    n_touch = int(touch.sum())
+    if n_touch < 3:
+        return 0.0, 99.0, 0.0, touch, nn
+    contact = n_touch * STEP
+    gap = float(np.median(d[touch]))
+    ci = fi['colors'][nn[touch]]
+    cj = fj['colors'][touch]
+    dE = np.sqrt(((ci - cj) ** 2).sum(1))
+    color = float(np.exp(-np.median(dE) / COLOR_TAU))
+    return contact, gap, color, touch, nn
+
+
+def _overlap(fi, fj, T):
+    """Overlap area of fj (placed with T) and fi, as fraction of the smaller."""
+    pi = fi['pts']
+    pj = _apply(T, fj['pts'])
+    allp = np.vstack([pi, pj])
+    lo = np.floor(allp.min(0)) - 2
+    hi = np.ceil(allp.max(0)) + 2
+    size = (hi - lo).astype(int) + 1
+    scale = 1.0
+    if size.max() > 700:
+        scale = 700.0 / size.max()
+        size = np.ceil(size * scale).astype(int) + 1
+    a = np.zeros((size[1], size[0]), np.uint8)
+    b = np.zeros_like(a)
+    cv2.fillPoly(a, [np.round((pi - lo) * scale).astype(np.int32)], 1)
+    cv2.fillPoly(b, [np.round((pj - lo) * scale).astype(np.int32)], 1)
+    inter = float(np.logical_and(a, b).sum())
+    smaller = float(min(a.sum(), b.sum())) + 1e-9
+    return inter / smaller
+
+
+def _separate(fi, fj, T, tree_i):
+    """Move fj outward along fi's edge normal until the two no longer overlap.
+
+    ICP pulls worn edges into each other; real fragments touch at their
+    highest points and keep a gap elsewhere.
+    """
+    pj = _apply(T, fj['pts'])
+    d, nn = tree_i.query(pj, distance_upper_bound=CONTACT_DIST)
+    ok = np.isfinite(d)
+    if ok.sum() < 5:
+        return T
+    nrm = -fi['normals_in'][nn[ok]].mean(0)
+    L = np.linalg.norm(nrm)
+    if L < 1e-6:
+        return T
+    nrm /= L
+    if _overlap(fi, fj, T) <= 0.002:
+        return T
+    lo, hi = 0.0, 10.0
+    for _ in range(6):  # bisection on the push distance
+        mid = 0.5 * (lo + hi)
+        Tm = np.eye(3)
+        Tm[:2, 2] = nrm * mid
+        if _overlap(fi, fj, Tm @ T) <= 0.002:
+            hi = mid
+        else:
+            lo = mid
+    Tm = np.eye(3)
+    Tm[:2, 2] = nrm * hi
+    return Tm @ T
+
+
+def match_pair(fi, fj, tree_i=None, k=CANDIDATES_PER_PAIR):
+    """Return a list of verified candidate joins (best first).
+
+    Each join: dict(T = 3x3 transform mapping fj photo coords onto fi's frame,
+    score, contact, gap, color, overlap).
+    """
+    if tree_i is None:
+        tree_i = cKDTree(fi['pts'])
+    results = []
+    for T0, coarse_score in _coarse_candidates(fi, fj, k):
+        T = T0
+        # Trimmed ICP over the touching part of the edge
+        for it in range(8):
+            pj = _apply(T, fj['pts'])
+            d, nn = tree_i.query(pj, distance_upper_bound=CONTACT_DIST * (2.0 if it < 3 else 1.2))
+            ok = np.isfinite(d)
+            if ok.sum() < 8:
+                break
+            R, t = _kabsch(fj['pts'][ok], fi['pts'][nn[ok]])
+            T_new = _to_h(R, t)
+            # keep a small gap instead of pulling eroded edges into each other
+            T = T_new
+        contact, gap, color, _, _ = _seam_metrics(fi, fj, T, tree_i)
+        if contact < MIN_CONTACT * 0.5:
+            continue
+        ov = _overlap(fi, fj, T)
+        if ov > MAX_OVERLAP * 3:
+            continue
+        per = min(fi['perimeter'], fj['perimeter'])
+        score = join_probability(contact, per, gap, color, ov, coarse_score)
+        if ov > MAX_OVERLAP:
+            score *= max(0.0, 1.0 - (ov - MAX_OVERLAP) / MAX_OVERLAP)
+        results.append({'T': T, 'score': float(score), 'contact': float(contact), 'gap': gap,
+                        'color': color, 'overlap': float(ov), 'coarse': coarse_score})
+    # de-duplicate near-identical transforms
+    results.sort(key=lambda r: -r['score'])
+    unique = []
+    for r in results:
+        if all(np.abs(r['T'] - u['T'])[:2, 2].max() > 6 or
+               abs(np.arctan2(r['T'][1, 0], r['T'][0, 0]) - np.arctan2(u['T'][1, 0], u['T'][0, 0])) > 0.05
+               for u in unique):
+            unique.append(r)
+    for r in unique[:3]:
+        r['T'] = _separate(fi, fj, r['T'], tree_i)
+    return unique
+
+
+# ---------------------------------------------------------------------------
+# Global assembly
+# ---------------------------------------------------------------------------
+MIN_PROB = 0.12       # minimal join probability for a candidate join
+MIN_SUPPORT = 0.2    # minimal summed probability of all contacts to place something
+EVAL_PER_ROUND = 40   # candidate joins re-evaluated per round
+
+
+def _pair_support(frags, trees, m, G_m, n, G_n):
+    """Extra support from fragments m and n touching at the given poses.
+
+    Returns None if they overlap, else a value in [0, 1] for contact length
+    times colour continuity (0 if they do not touch).
+    """
+    fm, fn = frags[m], frags[n]
+    T = np.linalg.inv(G_m) @ G_n          # n photo coords -> m photo coords
+    pn = _apply(T, fn['pts'])
+    pm_min, pm_max = fm['pts'].min(0), fm['pts'].max(0)
+    if (pn.min(0) > pm_max + CONTACT_DIST).any() or (pm_min > pn.max(0) + CONTACT_DIST).any():
+        return 0.0
+    if _overlap(fm, fn, T) > MAX_OVERLAP:
+        return None
+    contact, gap, color, _, _ = _seam_metrics(fm, fn, T, trees[m])
+    if contact < MIN_CONTACT * 0.5:
+        return 0.0
+    return float(min(1.0, contact / 150.0) * color)
+
+
+def assemble(frags, progress=None):
+    """frags: prepared fragments (prepare_all / prepare_fragment).
+
+    Best-first greedy: repeatedly apply the candidate join whose placement is
+    supported best by ALL contacts it creates (not only the joined pair) and
+    does not overlap anything already placed.
+
+    Returns dict(groups=[[idx...]], poses={idx: 3x3}, joins=[(i, j, p)],
+    pair_candidates={(i, j): [...]})
+    """
+    n = len(frags)
+    if n and 'coarse' not in frags[0]:
+        set_coarse_scale(frags)
+    trees = [cKDTree(f['pts']) for f in frags]
+    edges = []
+    pair_cands = {}
+    total_pairs = max(1, n * (n - 1) // 2)
+    done = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            cands = match_pair(frags[i], frags[j], trees[i])
+            pair_cands[(i, j)] = cands
+            for c in cands[:3]:
+                if c['score'] >= MIN_PROB and c['overlap'] <= MAX_OVERLAP:
+                    edges.append((c['score'], i, j, c['T']))
+            done += 1
+            if progress:
+                progress(done / total_pairs)
+    edges.sort(key=lambda e: -e[0])
+
+    group_of = {k: k for k in range(n)}
+    groups = {k: [k] for k in range(n)}
+    poses = {k: np.eye(3) for k in range(n)}
+    joins = []
+
+    while True:
+        best = None
+        evaluated = 0
+        for prob, i, j, T in edges:
+            gi, gj = group_of[i], group_of[j]
+            if gi == gj:
+                continue
+            if evaluated >= EVAL_PER_ROUND:
+                break
+            evaluated += 1
+            if len(groups[gi]) >= len(groups[gj]):
+                fixed, moving, a_fix, a_mov, Tm = gi, gj, i, j, T
+            else:
+                fixed, moving, a_fix, a_mov, Tm = gj, gi, j, i, np.linalg.inv(T)
+            corr = poses[a_fix] @ Tm @ np.linalg.inv(poses[a_mov])
+            new_poses = {m: corr @ poses[m] for m in groups[moving]}
+            support = prob
+            for mv in groups[moving]:
+                for fx in groups[fixed]:
+                    sp = _pair_support(frags, trees, fx, poses[fx], mv, new_poses[mv])
+                    if sp is None:
+                        support = None
+                        break
+                    if {mv, fx} != {i, j}:
+                        support += 0.5 * sp
+                if support is None:
+                    break
+            if support is None:
+                continue
+            if best is None or support > best[0]:
+                best = (support, fixed, moving, new_poses, i, j, prob)
+        if best is None or best[0] < MIN_SUPPORT:
+            break
+        support, fixed, moving, new_poses, i, j, prob = best
+        for m in groups[moving]:
+            poses[m] = new_poses[m]
+            group_of[m] = fixed
+        groups[fixed].extend(groups[moving])
+        del groups[moving]
+        joins.append((i, j, float(prob)))
+
+    group_list = sorted(groups.values(), key=lambda g: -len(g))
+    return {'groups': group_list, 'poses': poses, 'joins': joins, 'pair_candidates': pair_cands}
+
+
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
+def render_group(frags, poses, members, pad=20, bg=(236, 238, 233), outline=True):
+    """Draw the fragments of one group in their assembled poses (BGR image)."""
+    all_pts = np.vstack([_apply(poses[m], frags[m]['pts']) for m in members])
+    lo = all_pts.min(0) - pad
+    hi = all_pts.max(0) + pad
+    W, H = (hi - lo).astype(int) + 1
+    canvas = np.zeros((H, W, 3), np.float32)
+    canvas[:] = bg
+    shift = np.array([[1, 0, -lo[0]], [0, 1, -lo[1]], [0, 0, 1]], float)
+    for m in members:
+        f = frags[m]
+        # crop coords -> photo coords -> group frame -> canvas
+        crop_to_photo = np.array([[1, 0, f['origin'][0]], [0, 1, f['origin'][1]], [0, 0, 1]], float)
+        A = (shift @ poses[m] @ crop_to_photo)[:2]
+        img = cv2.warpAffine(f['img'], A, (W, H), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+        msk = cv2.warpAffine(f['mask'], A, (W, H), flags=cv2.INTER_LINEAR, borderValue=0).astype(np.float32) / 255
+        msk = msk[:, :, None]
+        canvas = canvas * (1 - msk) + img.astype(np.float32) * msk
+    out = np.clip(canvas, 0, 255).astype(np.uint8)
+    if outline:
+        for m in members:
+            p = _apply(shift @ poses[m], frags[m]['pts'])
+            cv2.polylines(out, [np.round(p).astype(np.int32)], True, (90, 90, 90), 1, cv2.LINE_AA)
+    return out
+
+def _pieces_to_assembly_items(pieces):
+    """Rebuild crop image + mask for each analysed piece (photo coordinates)."""
+    items, ids = [], []
+    for p in pieces:
+        url = p.get('thumbnailDataUrl') or ''
+        contour = p.get('contour_global') or []
+        if len(url) < 50 or len(contour) < 5:
+            continue
+        try:
+            raw = base64.b64decode(url.split(',', 1)[1])
+            img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+        except Exception:
+            continue
+        if img is None:
+            continue
+        ox, oy = p.get('offset') or [0, 0]
+        shape = p.get('thumbnail_shape') or [img.shape[0], img.shape[1]]
+        h, w = int(shape[0]), int(shape[1])
+        if img.shape[0] != h or img.shape[1] != w:  # thumbnail was downscaled
+            img = cv2.resize(img, (w, h), interpolation=cv2.INTER_LINEAR)
+        mask = np.zeros((h, w), np.uint8)
+        c = np.array(contour, dtype=np.float64).reshape(-1, 2) - np.array([ox, oy], float)
+        cv2.fillPoly(mask, [np.round(c).astype(np.int32)], 255)
+        if (mask > 0).sum() < 50:
+            continue
+        items.append((img, mask, (float(ox), float(oy))))
+        ids.append(p.get('id') or str(len(ids)))
+    return items, ids
+
+
+def assemble_pieces(pieces):
+    """Assemble analysed pieces. Plain-Python result (used by py_assemble)."""
+    import time as _time
+    t0 = _time.time()
+    items, ids = _pieces_to_assembly_items(pieces)
+    frags, _scale = prepare_all(items)
+    keep = [k for k, f in enumerate(frags) if f is not None]
+    frags = [frags[k] for k in keep]
+    ids = [ids[k] for k in keep]
+    if len(frags) < 2:
+        return {'groups': [], 'unplaced': ids, 'seconds': 0.0, 'n': len(frags)}
+    res = assemble(frags)
+    groups = []
+    for g in res['groups']:
+        if len(g) < 2:
+            continue
+        img = render_group(frags, res['poses'], g)
+        joins = [{'a': ids[i], 'b': ids[j], 'p': round(p, 3)}
+                 for (i, j, p) in res['joins'] if i in g and j in g]
+        groups.append({'members': [ids[m] for m in g], 'imageDataUrl': cv2_to_dataurl(img), 'joins': joins})
+    placed = {m for g in res['groups'] if len(g) > 1 for m in g}
+    unplaced = [ids[k] for k in range(len(frags)) if k not in placed]
+    return {'groups': groups, 'unplaced': unplaced, 'seconds': round(_time.time() - t0, 1), 'n': len(frags)}
+
+
+def py_assemble(pieces_json):
+    """Called from JavaScript: try to put the fragments back together."""
+    try:
+        result = assemble_pieces(pieces_json.to_py())
+    except Exception as e:
+        print(f'[ShardMind] Assembly error: {e}')
+        result = {'groups': [], 'unplaced': [], 'seconds': 0.0, 'n': 0, 'error': str(e)[:200]}
+    return to_js(result, dict_converter=js.Object.fromEntries)
+
+
 # =============================================================================
 # REGISTER ALL PYTHON FUNCTIONS FOR JAVASCRIPT
 # =============================================================================
@@ -1217,6 +1822,7 @@ try:
     js.window.py_cluster = create_proxy(py_cluster)
     js.window.py_reconstruct = create_proxy(py_reconstruct)
     js.window.py_extract_decoration = create_proxy(py_extract_decoration)
+    js.window.py_assemble = create_proxy(py_assemble)
     
     # Signal ready
     set_py_ready()

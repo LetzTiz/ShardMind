@@ -61,6 +61,9 @@ function switchTab(name) {
     if (name === 'clouddb') {
         renderCloudDB();
     }
+    if (name === 'reconstruction' && typeof renderAssemblyScope === 'function') {
+        renderAssemblyScope();
+    }
 }
 
 function toggleMobileSidebar(open) {

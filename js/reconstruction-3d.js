@@ -106,6 +106,9 @@ function setReconMode(mode, btn) {
     
     document.getElementById('recon-2d-panel').style.display = mode === '2d' ? '' : 'none';
     document.getElementById('recon-3d-panel').style.display = mode === '3d' ? '' : 'none';
+    const asmPanel = document.getElementById('recon-assemble-panel');
+    if (asmPanel) asmPanel.style.display = mode === 'assemble' ? '' : 'none';
+    if (mode === 'assemble') renderAssemblyScope();
     
     if (mode === '3d') {
         updateRecon3DGroupSelect();
