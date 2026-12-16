@@ -313,24 +313,24 @@
         </div>
 
         <!-- Tab Navigation -->
-        <nav class="tab-nav">
-            <button class="tab-btn active" onclick="switchTab('start')">🏠 <span class="tab-label" data-key="tab_start">Start</span></button>
-            <button class="tab-btn" onclick="switchTab('gallery')">🏺 <span class="tab-label" data-key="tab_gallery">Galerie</span></button>
-            <button class="tab-btn" onclick="switchTab('context')">📋 <span class="tab-label" data-key="tab_context">Fundkontext</span></button>
-            <button class="tab-btn" onclick="switchTab('groups')">📦 <span class="tab-label" data-key="tab_groups">Gruppen</span></button>
-            <button class="tab-btn" onclick="switchTab('reconstruction')">🧩 <span class="tab-label" data-key="tab_reconstruction">Rekonstruktion</span></button>
-            <button class="tab-btn" onclick="switchTab('profile')">✏️ <span class="tab-label" data-key="tab_profile">Profilschnitt</span></button>
-            <button class="tab-btn" onclick="switchTab('decoration')">🎨 <span class="tab-label" data-key="tab_decoration">Verzierung</span></button>
-            <button class="tab-btn" onclick="switchTab('culture')">🏛️ <span class="tab-label" data-key="tab_culture">Kulturstufe</span></button>
-            <button class="tab-btn" onclick="switchTab('database')">💾 <span class="tab-label" data-key="tab_database">Datenbank</span></button>
-            <button class="tab-btn" onclick="switchTab('clouddb')">☁️ <span class="tab-label" data-key="tab_clouddb">Cloud-DB</span></button>
-            <button class="tab-btn" onclick="switchTab('labels')">🏷️ <span class="tab-label" data-key="tab_labels">Etiketten</span></button>
-            <button class="tab-btn" onclick="switchTab('inventory')">📋 <span class="tab-label" data-key="tab_inventory">Inventarliste</span></button>
-            <button class="tab-btn" onclick="switchTab('changelog')">📋 <span class="tab-label" data-key="tab_changelog">Changelog</span></button>
-            <button class="tab-btn" onclick="switchTab('privacy')">🔒 <span class="tab-label" data-key="tab_privacy">Datenschutz</span></button>
-            <button class="tab-btn" onclick="switchTab('about')">ℹ️ <span class="tab-label" data-key="tab_about">Über / Technik</span></button>
-            <button class="tab-btn" onclick="switchTab('help')">❓ <span class="tab-label" data-key="tab_help">Hilfe</span></button>
-        </nav>
+        <nav class="tab-nav" aria-label="Workspace navigation">
+<div class="nav-group" role="group" aria-label="Arbeitsbereich / Workspace"><span class="nav-group-label">Arbeitsbereich / Workspace</span><div class="nav-group-items"><button class="tab-btn active" type="button" data-tab="start"><span class="tab-label" data-key="tab_start">Start</span></button>
+<button class="tab-btn" type="button" data-tab="gallery"><span class="tab-label" data-key="tab_gallery">Galerie</span></button>
+<button class="tab-btn" type="button" data-tab="context"><span class="tab-label" data-key="tab_context">Fundkontext</span></button>
+<button class="tab-btn" type="button" data-tab="groups"><span class="tab-label" data-key="tab_groups">Gruppen</span></button></div></div>
+<div class="nav-group" role="group" aria-label="Analyse / Analysis"><span class="nav-group-label">Analyse / Analysis</span><div class="nav-group-items"><button class="tab-btn" type="button" data-tab="reconstruction"><span class="tab-label" data-key="tab_reconstruction">Rekonstruktion</span></button>
+<button class="tab-btn" type="button" data-tab="profile"><span class="tab-label" data-key="tab_profile">Profilschnitt</span></button>
+<button class="tab-btn" type="button" data-tab="decoration"><span class="tab-label" data-key="tab_decoration">Verzierung</span></button>
+<button class="tab-btn" type="button" data-tab="culture"><span class="tab-label" data-key="tab_culture">Kulturstufe</span></button></div></div>
+<div class="nav-group" role="group" aria-label="Verwaltung / Management"><span class="nav-group-label">Verwaltung / Management</span><div class="nav-group-items"><button class="tab-btn" type="button" data-tab="database"><span class="tab-label" data-key="tab_database">Datenbank</span></button>
+<button class="tab-btn" type="button" data-tab="clouddb"><span class="tab-label" data-key="tab_clouddb">Cloud-DB</span></button>
+<button class="tab-btn" type="button" data-tab="labels"><span class="tab-label" data-key="tab_labels">Etiketten</span></button>
+<button class="tab-btn" type="button" data-tab="inventory"><span class="tab-label" data-key="tab_inventory">Inventarliste</span></button></div></div>
+<div class="nav-group" role="group" aria-label="Information"><span class="nav-group-label">Information</span><div class="nav-group-items"><button class="tab-btn" type="button" data-tab="changelog"><span class="tab-label" data-key="tab_changelog">Changelog</span></button>
+<button class="tab-btn" type="button" data-tab="privacy"><span class="tab-label" data-key="tab_privacy">Datenschutz</span></button>
+<button class="tab-btn" type="button" data-tab="about"><span class="tab-label" data-key="tab_about">Über / Technik</span></button>
+<button class="tab-btn" type="button" data-tab="help"><span class="tab-label" data-key="tab_help">Hilfe</span></button></div></div>
+</nav>
 
         <!-- TAB: Start -->
         <div class="tab-content active" id="tab-start">
@@ -339,7 +339,7 @@
             
             <div style="display:flex;gap:8px;margin-bottom:16px;">
                 <button class="btn btn-secondary" onclick="copyShareLink()" style="font-size:11px;padding:5px 12px;">🔗 Link teilen</button>
-                <button class="btn btn-secondary" onclick="switchTab('about');document.querySelector('[onclick*=about]').classList.add('active')" style="font-size:11px;padding:5px 12px;">ℹ️ Über / Technik</button>
+                <button class="btn btn-secondary" onclick="switchTab('about')" style="font-size:11px;padding:5px 12px;">ℹ️ Über / Technik</button>
             </div>
 
             <!-- ===== GUIDED MODE (WIZARD) ===== -->
@@ -531,7 +531,7 @@
                 ✏️ Alle automatischen Einträge sind nachträglich anpassbar — Name, Gefäßbereich, Dekor, Gewicht und Haptik direkt auf der Karte bearbeiten.
             </p>
             <!-- Gallery toolbar -->
-            <div id="gallery-toolbar" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div id="gallery-toolbar" class="gallery-toolbar" style="display:none;">
                 <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
                     <input type="checkbox" id="gallery-select-all" onchange="toggleSelectAll(this.checked)">
                     <span id="gallery-select-label">Alle auswählen</span>
