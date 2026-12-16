@@ -30,10 +30,17 @@ function showLoginTab(tab) {
 }
 
 function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.getElementById(`tab-${name}`).classList.add('active');
-    event.target.closest('.tab-btn').classList.add('active');
+    const panel = document.getElementById(`tab-${name}`);
+    if (!panel) return;
+    document.querySelectorAll('.tab-btn').forEach(button => {
+        const active = button.dataset.tab === name;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.toggle('active', content === panel);
+    });
     
     // Initialize tab-specific features
     if (name === 'profile') {
@@ -462,3 +469,10 @@ function renderCustomLabels() {
     ).join('') + `<button class="btn btn-sm btn-danger" style="margin-top:8px;" onclick="customLabels=[];renderCustomLabels();">🗑️ ${T('clear_custom')}</button>`;
 }
 
+
+// Navigation events are independent of the caller of switchTab.
+document.querySelector('.tab-nav')?.addEventListener('click', event => {
+    const button = event.target.closest('button[data-tab]');
+    if (button) switchTab(button.dataset.tab);
+});
+document.querySelector('.tab-btn.active')?.setAttribute('aria-current', 'page');
